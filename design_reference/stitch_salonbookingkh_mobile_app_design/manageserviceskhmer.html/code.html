@@ -1,0 +1,240 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>គ្រប់គ្រងសេវាកម្ម (ម្ចាស់ហាង) — SalonBookingKH</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E295A8',
+        'on-primary': '#1F1F1F',
+        'primary-soft': '#F6D6DE',
+        'on-primary-soft': '#7D2E46',
+        'accent-text': '#7D2E46',
+        'surface': '#FAF5F2',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F0ED',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#6E6A6B',
+        'outline': '#E6E2DF',
+        'input-border': '#EFE7E4',
+        'outline-variant': '#F3DDE1',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#1F502B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'input': '14px',
+        'md': '16px',
+        'card': '18px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  body, .font-display, .font-headline, .font-title, .font-body, .font-label { font-family: 'Noto Sans Khmer', 'Red Hat Display', 'Commissioner', sans-serif; line-height: 1.55; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 flex flex-col gap-lg px-page-margin pt-lg pb-xl">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-md">
+        <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">គ្រប់គ្រងសេវាកម្ម</h1>
+        <button type="button" class="shrink-0 inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md font-bold transition-colors duration-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">+ បន្ថែម</button>
+      </header>
+
+      <!-- Category Filter Chips -->
+      <div class="flex items-center gap-sm overflow-x-auto pb-xs" role="tablist" aria-label="ប្រភេទសេវាកម្ម">
+        <button type="button" role="tab" aria-selected="true" data-filter="all" class="srv-chip shrink-0 rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md font-bold transition-colors duration-state-change">ទាំងអស់</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="hair" class="srv-chip shrink-0 rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md font-medium transition-colors duration-state-change">សក់</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="nails" class="srv-chip shrink-0 rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md font-medium transition-colors duration-state-change">ក្រចក</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="facial" class="srv-chip shrink-0 rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md font-medium transition-colors duration-state-change">មុខ</button>
+        <button type="button" role="tab" aria-selected="false" data-filter="spa" class="srv-chip shrink-0 rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md font-medium transition-colors duration-state-change">ស្ប៉ា</button>
+      </div>
+
+      <!-- Services List -->
+      <section aria-label="សេវាកម្មរបស់ហាង" class="flex flex-col gap-md">
+        <!-- Service 1: Haircut (ON) -->
+        <article data-category="hair" class="srv-card rounded-card bg-surface-container border border-input-border p-lg flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">កាត់សក់</h2>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">45 នាទី</span>
+            <div class="flex items-baseline gap-sm pt-xs">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-accent-text tabular-nums">$8</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent-text tabular-nums">32,000 ៛</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-md">
+            <button type="button" role="switch" aria-checked="true" aria-label="បើក ឬបិទសេវាកម្មកាត់សក់" class="srv-switch w-11 h-6 rounded-full bg-primary p-xs flex items-center justify-end transition-all duration-state-change">
+              <span class="w-4 h-4 rounded-full bg-surface-container"></span>
+            </button>
+            <button type="button" data-design-text-token="label-md" class="font-label text-label-md font-semibold text-accent-text hover:opacity-80 transition-opacity duration-state-change">កែសម្រួល</button>
+          </div>
+        </article>
+
+        <!-- Service 2: Facial (ON) -->
+        <article data-category="facial" class="srv-card rounded-card bg-surface-container border border-input-border p-lg flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">ថែរក្សាស្បែកមុខ</h2>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">60 នាទី</span>
+            <div class="flex items-baseline gap-sm pt-xs">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-accent-text tabular-nums">$20</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent-text tabular-nums">80,000 ៛</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-md">
+            <button type="button" role="switch" aria-checked="true" aria-label="បើក ឬបិទសេវាកម្មថែរក្សាស្បែកមុខ" class="srv-switch w-11 h-6 rounded-full bg-primary p-xs flex items-center justify-end transition-all duration-state-change">
+              <span class="w-4 h-4 rounded-full bg-surface-container"></span>
+            </button>
+            <button type="button" data-design-text-token="label-md" class="font-label text-label-md font-semibold text-accent-text hover:opacity-80 transition-opacity duration-state-change">កែសម្រួល</button>
+          </div>
+        </article>
+
+        <!-- Service 3: Manicure (OFF) -->
+        <article data-category="nails" class="srv-card rounded-card bg-surface-container-low border border-input-border p-lg flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface-muted">ធ្វើក្រចកដៃ</h2>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">40 នាទី</span>
+            <div class="flex items-baseline gap-sm pt-xs">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg text-accent-text tabular-nums">$10</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-accent-text tabular-nums">40,000 ៛</span>
+            </div>
+          </div>
+          <div class="flex flex-col items-end gap-md">
+            <button type="button" role="switch" aria-checked="false" aria-label="បើក ឬបិទសេវាកម្មធ្វើក្រចកដៃ" class="srv-switch w-11 h-6 rounded-full bg-outline p-xs flex items-center justify-start transition-all duration-state-change">
+              <span class="w-4 h-4 rounded-full bg-surface-container"></span>
+            </button>
+            <button type="button" data-design-text-token="label-md" class="font-label text-label-md font-semibold text-accent-text hover:opacity-80 transition-opacity duration-state-change">កែសម្រួល</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Owner Bottom Navigation Bar -->
+    <nav aria-label="ម៉ឺនុយម្ចាស់ហាង" class="sticky bottom-0 z-20 w-full bg-surface-container border-t border-input-border px-md py-sm">
+      <div class="grid grid-cols-4 text-center">
+        <a href="#" class="flex flex-col items-center gap-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="inline-flex items-center justify-center rounded-full px-md py-xs">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 0;" aria-hidden="true">grid_view</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md font-normal">ផ្ទាំងគ្រប់គ្រង</span>
+        </a>
+        <a href="#" class="flex flex-col items-center gap-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="inline-flex items-center justify-center rounded-full px-md py-xs">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 0;" aria-hidden="true">calendar_today</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md font-normal">ការកក់</span>
+        </a>
+        <a href="#" aria-current="page" class="flex flex-col items-center gap-xs">
+          <span class="inline-flex items-center justify-center rounded-full bg-primary-soft px-md py-xs">
+            <span class="material-symbols-outlined text-[24px] text-accent-text" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">content_cut</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md font-bold text-accent-text">សេវាកម្ម</span>
+        </a>
+        <a href="#" class="flex flex-col items-center gap-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="inline-flex items-center justify-center rounded-full px-md py-xs">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 0;" aria-hidden="true">storefront</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md font-normal">ហាង</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    var srvChips = document.querySelectorAll('.srv-chip');
+    var srvCards = document.querySelectorAll('.srv-card');
+    srvChips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var filter = chip.getAttribute('data-filter');
+        srvChips.forEach(function (c) {
+          var active = c === chip;
+          c.setAttribute('aria-selected', active ? 'true' : 'false');
+          c.className = active
+            ? 'srv-chip shrink-0 rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md font-bold transition-colors duration-state-change'
+            : 'srv-chip shrink-0 rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md font-medium transition-colors duration-state-change';
+        });
+        srvCards.forEach(function (card) {
+          var cat = card.getAttribute('data-category');
+          var show = filter === 'all' || cat === filter;
+          card.classList.toggle('hidden', !show);
+        });
+      });
+    });
+
+    document.querySelectorAll('.srv-switch').forEach(function (sw) {
+      sw.addEventListener('click', function () {
+        var on = sw.getAttribute('aria-checked') === 'true';
+        var next = !on;
+        sw.setAttribute('aria-checked', next ? 'true' : 'false');
+        sw.classList.toggle('justify-end', next);
+        sw.classList.toggle('justify-start', !next);
+        sw.classList.toggle('bg-primary', next);
+        sw.classList.toggle('bg-outline', !next);
+        var card = sw.closest('.srv-card');
+        if (card) {
+          card.classList.toggle('bg-surface-container', next);
+          card.classList.toggle('bg-surface-container-low', !next);
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

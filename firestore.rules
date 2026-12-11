@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    // Users & Notifications
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && request.resource.data.role == 'customer';
+      // Clients can NEVER elevate their own role
+      allow update: if isAdmin() || (
+        isSignedIn()
+        && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role'])
+      );
+      allow delete: if isAdmin();
+
+      match /notifications/{notificationId} {
+        allow read, update: if isSignedIn() && request.auth.uid == uid;
+        allow create, delete: if isAdmin();
+      }
+    }
+
+    // Salons & Subcollections (services, staff, reviews)
+    match /salons/{salonId} {
+      allow read: if resource.data.status == 'approved'
+        || isOwner(resource.data.ownerId)
+        || isAdmin();
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if isAdmin() || (
+        isOwner(resource.data.ownerId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['status', 'statusReason', 'ownerId'])
+      );
+      allow delete: if isAdmin();
+
+      match /services/{serviceId} {
+        allow read: if true;
+        allow write: if isAdmin() || isOwner(get(/databases/$(database)/documents/salons/$(salonId)).data.ownerId);
+      }
+
+      match /staff/{staffId} {
+        allow read: if true;
+        allow write: if isAdmin() || isOwner(get(/databases/$(database)/documents/salons/$(salonId)).data.ownerId);
+      }
+
+      match /reviews/{reviewId} {
+        allow read: if true;
+        allow create: if isSignedIn() && request.resource.data.customerId == request.auth.uid;
+        // Owners may only reply (`ownerReplyKm`)
+        allow update: if isAdmin() || (
+          isOwner(get(/databases/$(database)/documents/salons/$(salonId)).data.ownerId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ownerReplyKm'])
+        );
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Bookings (denormalized ownerId -> zero extra get() lookups)
+    match /bookings/{bookingId} {
+      allow read: if isAdmin()
+        || isOwner(resource.data.ownerId)
+        || (isSignedIn() && resource.data.customerId == request.auth.uid);
+
+      // Customers can only create pending bookings and NEVER set paymentStatus = 'paid'
+      allow create: if isSignedIn() && (
+        (
+          request.resource.data.customerId == request.auth.uid
+          && request.resource.data.isWalkIn == false
+          && request.resource.data.status == 'pending'
+          && request.resource.data.paymentStatus in ['unpaid', 'pending_verification']
+        ) || (
+          request.resource.data.ownerId == request.auth.uid
+          && request.resource.data.isWalkIn == true
+          && request.resource.data.paymentStatus != 'paid'
+        )
+      );
+
+      // Owners can mutate their own bookings but clients can NEVER write paymentStatus = 'paid'
+      allow update: if isAdmin() || (
+        (isOwner(resource.data.ownerId) || (isSignedIn() && resource.data.customerId == request.auth.uid))
+        && (
+          request.resource.data.paymentStatus != 'paid'
+          || resource.data.paymentStatus == 'paid'
+        )
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Chats (denormalized ownerId + customerId)
+    match /chats/{threadId} {
+      allow read, write: if isAdmin()
+        || isOwner(resource.data.ownerId)
+        || (isSignedIn() && resource.data.customerId == request.auth.uid)
+        || (isSignedIn() && request.resource.data.customerId == request.auth.uid);
+
+      match /messages/{messageId} {
+        allow read, create: if isSignedIn();
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /promotions/{promoId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin()
+        || (isSignedIn() && request.resource.data.ownerId == request.auth.uid);
+    }
+
+    match /payouts/{payoutId} {
+      allow read: if isAdmin() || isOwner(resource.data.ownerId);
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /disputes/{disputeId} {
+      allow read: if isAdmin()
+        || isOwner(resource.data.ownerId)
+        || (isSignedIn() && resource.data.customerId == request.auth.uid);
+      allow create: if isSignedIn();
+      allow update, delete: if isAdmin();
+    }
+
+    match /support_tickets/{ticketId} {
+      allow read: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    match /salon_requests/{requestId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isSignedIn();
+    }
+
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /platform_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ជជែកជាមួយ Kanika Beauty — SalonBookingKH</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E295A8',
+        'on-primary': '#1F1F1F',
+        'primary-soft': '#F6D6DE',
+        'on-primary-soft': '#7D2E46',
+        'accent-text': '#7D2E46',
+        'surface': '#FAF5F2',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F0ED',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#6E6A6B',
+        'outline': '#E6E2DF',
+        'input-border': '#EFE7E4',
+        'outline-variant': '#F3DDE1',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#1F502B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'input': '14px',
+        'md': '16px',
+        'card': '18px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Commissioner:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    body, .font-display, .font-headline, .font-title, .font-body, .font-label { font-family: 'Noto Sans Khmer', 'Red Hat Display', 'Commissioner', sans-serif; line-height: 1.55; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 w-full bg-surface-container border-b border-input-border px-page-margin py-md flex items-center justify-between gap-md">
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="ត្រឡប់ក្រោយ" class="w-10 h-10 rounded-full text-on-surface flex items-center justify-center hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-text">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="w-10 h-10 rounded-full bg-primary-soft text-on-primary-soft flex items-center justify-center font-label text-label-md font-bold shrink-0">KB</div>
+        <div class="flex flex-col">
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kanika Beauty</h1>
+          <div class="flex items-center gap-xs">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">កំពុងអនឡាញ</span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" aria-label="ហៅទូរស័ព្ទទៅហាង" class="w-10 h-10 rounded-full bg-surface-container-low text-accent-text flex items-center justify-center hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-text">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">call</span>
+      </button>
+    </header>
+
+    <!-- Message Thread -->
+    <main class="flex-1 flex flex-col gap-md px-page-margin py-lg">
+      <!-- Booking Context Pill -->
+      <div class="flex justify-center">
+        <span data-design-text-token="label-sm" class="rounded-full bg-primary-soft text-on-primary-soft px-md py-xs font-label text-label-sm font-semibold tabular-nums">
+          ការកក់ #SB-1204-0142 · ម៉ាស្សាមុខ · សុក្រ ១០:៣០
+        </span>
+      </div>
+
+      <!-- Sent Bubble 1 -->
+      <div class="flex flex-col items-end gap-xs">
+        <div class="max-w-[80%] rounded-card rounded-br-sm bg-primary text-on-primary px-md py-sm">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">សួស្តី! តើមានចំណតម៉ូតូនៅមុខហាងទេ?</p>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">10:12 AM</span>
+      </div>
+
+      <!-- Received Bubble -->
+      <div class="flex flex-col items-start gap-xs">
+        <div class="max-w-[80%] rounded-card rounded-bl-sm bg-surface-container border border-input-border text-on-surface px-md py-sm">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">សួស្តី! ចាស យើងមានចំណតម្លប់ឥតគិតថ្លៃនៅខាងមុខ និងមានសន្តិសុខមើលថែ។</p>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">10:14 AM</span>
+      </div>
+
+      <!-- Sent Bubble 2 -->
+      <div class="flex flex-col items-end gap-xs">
+        <div class="max-w-[80%] rounded-card rounded-br-sm bg-primary text-on-primary px-md py-sm">
+          <p data-design-text-token="body-md" class="font-body text-body-md text-pretty">អរគុណច្រើន! ជួបគ្នាថ្ងៃសុក្រ។</p>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted tabular-nums">10:15 AM</span>
+      </div>
+    </main>
+
+    <!-- Bottom Input Bar -->
+    <footer class="sticky bottom-0 z-20 w-full bg-surface-container border-t border-input-border px-page-margin py-sm flex items-center gap-sm">
+      <button type="button" aria-label="ភ្ជាប់រូបភាព" class="w-10 h-10 rounded-full text-on-surface-muted flex items-center justify-center hover:bg-surface-container-low transition-colors duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">photo_camera</span>
+      </button>
+      <input type="text" aria-label="វាយសារ" placeholder="វាយសារ..." class="flex-1 rounded-full bg-surface border border-input-border px-md py-sm font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+      <button type="button" aria-label="ផ្ញើសារ" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center hover:opacity-90 transition-opacity duration-state-change shrink-0">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_upward</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ផ្ទៀងផ្ទាត់លេខកូដ — SalonBookingKH</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E295A8',
+        'on-primary': '#1F1F1F',
+        'primary-soft': '#F6D6DE',
+        'on-primary-soft': '#7D2E46',
+        'accent-text': '#7D2E46',
+        'surface': '#FAF5F2',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F0ED',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#6E6A6B',
+        'outline': '#E6E2DF',
+        'input-border': '#EFE7E4',
+        'outline-variant': '#F3DDE1',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#1F502B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'input': '14px',
+        'md': '16px',
+        'card': '18px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    body, .font-display, .font-headline, .font-title, .font-body, .font-label { font-family: 'Noto Sans Khmer', 'Red Hat Display', 'Commissioner', sans-serif; line-height: 1.55; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between px-page-margin pt-lg pb-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header>
+      <button type="button" aria-label="ត្រឡប់ក្រោយ" class="inline-flex items-center justify-center w-10 h-10 -ml-sm rounded-full text-on-surface hover:bg-primary-soft transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+      </button>
+    </header>
+
+    <main class="flex-1 flex flex-col justify-center gap-xl">
+      <!-- Title & Subtitle -->
+      <div class="flex flex-col gap-sm">
+        <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface text-balance">ផ្ទៀងផ្ទាត់លេខរបស់អ្នក</h1>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-muted text-pretty tabular-nums">
+          បញ្ចូលលេខកូដ ៦ ខ្ទង់ដែលបានផ្ញើទៅ 012 345 678
+        </p>
+      </div>
+
+      <!-- OTP Form -->
+      <form class="flex flex-col gap-xl" onsubmit="return false;">
+        <div class="grid grid-cols-6 gap-sm" role="group" aria-label="លេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="ខ្ទង់ទី ១" class="otp-box aspect-square w-full text-center rounded-input bg-surface-container border-2 border-primary font-headline text-headline-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="ខ្ទង់ទី ២" class="otp-box aspect-square w-full text-center rounded-input bg-surface-container border border-input-border font-headline text-headline-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="ខ្ទង់ទី ៣" class="otp-box aspect-square w-full text-center rounded-input bg-surface-container border border-input-border font-headline text-headline-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="ខ្ទង់ទី ៤" class="otp-box aspect-square w-full text-center rounded-input bg-surface-container border border-input-border font-headline text-headline-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="ខ្ទង់ទី ៥" class="otp-box aspect-square w-full text-center rounded-input bg-surface-container border border-input-border font-headline text-headline-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          <input type="text" inputmode="numeric" maxlength="1" aria-label="ខ្ទង់ទី ៦" class="otp-box aspect-square w-full text-center rounded-input bg-surface-container border border-input-border font-headline text-headline-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+        </div>
+
+        <!-- Resend Row -->
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted text-center tabular-nums">
+          មិនទាន់ទទួលបានលេខកូដមែនទេ?
+          <button type="button" data-design-text-token="label-md" class="font-label text-label-md font-semibold text-accent-text hover:opacity-80 transition-opacity duration-state-change">ផ្ញើម្តងទៀត (00:45)</button>
+        </p>
+
+        <!-- Primary Button -->
+        <!-- COMPONENT: button-primary -->
+        <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center rounded-full bg-primary text-on-primary px-xl py-md font-label text-label-lg font-bold transition-colors duration-state-change ease-state-change hover:opacity-90 active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">
+          <span data-design-text-token="label-lg">ផ្ទៀងផ្ទាត់</span>
+        </button>
+      </form>
+    </main>
+
+    <div class="h-xl" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    var otpBoxes = document.querySelectorAll('.otp-box');
+    otpBoxes.forEach(function (box, idx) {
+      box.addEventListener('input', function () {
+        if (box.value.length === 1 && idx < otpBoxes.length - 1) {
+          otpBoxes[idx + 1].focus();
+        }
+      });
+      box.addEventListener('keydown', function (e) {
+        if (e.key === 'Backspace' && !box.value && idx > 0) {
+          otpBoxes[idx - 1].focus();
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

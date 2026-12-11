@@ -1,0 +1,1305 @@
+import 'dart:async';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../features/auth/data/firebase_auth_repository.dart';
+import '../config/app_config.dart';
+import '../models/models.dart';
+
+/// Phnom Penh districts used across filters and salon listings.
+const List<String> kPhnomPenhDistricts = [
+  'ទាំងអស់',
+  'ដូនពេញ',
+  'ចំការមន',
+  'ទួលគោក',
+  'បឹងកេងកង ១',
+  'សែនសុខ',
+];
+
+const List<String> kServiceCategories = [
+  'ទាំងអស់',
+  'កាត់សក់',
+  'លាបពណ៌សក់',
+  'ថែរក្សាមុខ',
+  'ធ្វើក្រចក',
+  'ស្ប៉ា និងម៉ាស្សា',
+  'តុបតែងមុខ',
+];
+
+class BookingDraft {
+  const BookingDraft({
+    this.salonId,
+    this.serviceId,
+    this.staffId,
+    this.date,
+    this.timeSlot,
+    this.voucherCode,
+    this.discountUsd = 0,
+    this.notes,
+  });
+
+  final String? salonId;
+  final String? serviceId;
+  final String? staffId;
+  final DateTime? date;
+  final String? timeSlot;
+  final String? voucherCode;
+  final double discountUsd;
+  final String? notes;
+
+  BookingDraft copyWith({
+    String? salonId,
+    String? serviceId,
+    String? staffId,
+    DateTime? date,
+    String? timeSlot,
+    String? voucherCode,
+    double? discountUsd,
+    String? notes,
+  }) {
+    return BookingDraft(
+      salonId: salonId ?? this.salonId,
+      serviceId: serviceId ?? this.serviceId,
+      staffId: staffId ?? this.staffId,
+      date: date ?? this.date,
+      timeSlot: timeSlot ?? this.timeSlot,
+      voucherCode: voucherCode ?? this.voucherCode,
+      discountUsd: discountUsd ?? this.discountUsd,
+      notes: notes ?? this.notes,
+    );
+  }
+}
+
+class SalonFilterState {
+  const SalonFilterState({
+    this.query = '',
+    this.district = 'ទាំងអស់',
+    this.category = 'ទាំងអស់',
+    this.priceTier,
+    this.minRating = 0,
+    this.sortBy = 'popular',
+  });
+
+  final String query;
+  final String district;
+  final String category;
+  final String? priceTier;
+  final double minRating;
+  final String sortBy; // popular | rating | distance | price_low
+
+  SalonFilterState copyWith({
+    String? query,
+    String? district,
+    String? category,
+    String? priceTier,
+    bool clearPriceTier = false,
+    double? minRating,
+    String? sortBy,
+  }) {
+    return SalonFilterState(
+      query: query ?? this.query,
+      district: district ?? this.district,
+      category: category ?? this.category,
+      priceTier: clearPriceTier ? null : (priceTier ?? this.priceTier),
+      minRating: minRating ?? this.minRating,
+      sortBy: sortBy ?? this.sortBy,
+    );
+  }
+}
+
+class AppDataState {
+  const AppDataState({
+    required this.currentUser,
+    required this.salons,
+    required this.services,
+    required this.staff,
+    required this.bookings,
+    required this.reviews,
+    required this.promotions,
+    required this.chatThreads,
+    required this.chatMessages,
+    required this.notifications,
+    required this.payouts,
+    required this.disputes,
+    required this.tickets,
+    required this.favoriteSalonIds,
+    required this.salonRequests,
+    this.users = const [],
+    this.categories = const [],
+    this.banners = const [],
+    this.announcements = const [],
+    this.platformCommissionPercent = 10,
+    this.lastConfirmedBookingId,
+  });
+
+  final AppUser? currentUser;
+  final List<Salon> salons;
+  final List<SalonService> services;
+  final List<StaffMember> staff;
+  final List<Booking> bookings;
+  final List<Review> reviews;
+  final List<Promotion> promotions;
+  final List<ChatThread> chatThreads;
+  final List<ChatMessage> chatMessages;
+  final List<AppNotification> notifications;
+  final List<Payout> payouts;
+  final List<Dispute> disputes;
+  final List<SupportTicket> tickets;
+  final Set<String> favoriteSalonIds;
+  final List<String> salonRequests;
+  final List<AppUser> users;
+  final List<String> categories;
+  final List<String> banners;
+  final List<String> announcements;
+  final int platformCommissionPercent;
+  final String? lastConfirmedBookingId;
+
+  AppDataState copyWith({
+    AppUser? currentUser,
+    bool clearUser = false,
+    List<Salon>? salons,
+    List<SalonService>? services,
+    List<StaffMember>? staff,
+    List<Booking>? bookings,
+    List<Review>? reviews,
+    List<Promotion>? promotions,
+    List<ChatThread>? chatThreads,
+    List<ChatMessage>? chatMessages,
+    List<AppNotification>? notifications,
+    List<Payout>? payouts,
+    List<Dispute>? disputes,
+    List<SupportTicket>? tickets,
+    Set<String>? favoriteSalonIds,
+    List<String>? salonRequests,
+    List<AppUser>? users,
+    List<String>? categories,
+    List<String>? banners,
+    List<String>? announcements,
+    int? platformCommissionPercent,
+    String? lastConfirmedBookingId,
+  }) {
+    return AppDataState(
+      currentUser: clearUser ? null : (currentUser ?? this.currentUser),
+      salons: salons ?? this.salons,
+      services: services ?? this.services,
+      staff: staff ?? this.staff,
+      bookings: bookings ?? this.bookings,
+      reviews: reviews ?? this.reviews,
+      promotions: promotions ?? this.promotions,
+      chatThreads: chatThreads ?? this.chatThreads,
+      chatMessages: chatMessages ?? this.chatMessages,
+      notifications: notifications ?? this.notifications,
+      payouts: payouts ?? this.payouts,
+      disputes: disputes ?? this.disputes,
+      tickets: tickets ?? this.tickets,
+      favoriteSalonIds: favoriteSalonIds ?? this.favoriteSalonIds,
+      salonRequests: salonRequests ?? this.salonRequests,
+      users: users ?? this.users,
+      categories: categories ?? this.categories,
+      banners: banners ?? this.banners,
+      announcements: announcements ?? this.announcements,
+      platformCommissionPercent:
+          platformCommissionPercent ?? this.platformCommissionPercent,
+      lastConfirmedBookingId:
+          lastConfirmedBookingId ?? this.lastConfirmedBookingId,
+    );
+  }
+}
+
+class AppDataNotifier extends StateNotifier<AppDataState> {
+  AppDataNotifier([this._firebaseAuthRepo]) : super(_initialState()) {
+    if (!AppConfig.useMockData) {
+      _initFirebaseAuthListener();
+    }
+  }
+
+  final FirebaseAuthRepository? _firebaseAuthRepo;
+  StreamSubscription<User?>? _authSub;
+  final Map<String, String> _userPasswords = {};
+
+  static AppDataState _initialState() {
+    final seed = _seedData();
+    return AppConfig.useMockData ? seed : seed.copyWith(clearUser: true);
+  }
+
+  void _initFirebaseAuthListener() {
+    final repo = _firebaseAuthRepo;
+    if (repo == null) return;
+    _authSub = repo.authStateChanges().listen((firebaseUser) async {
+      if (firebaseUser == null) {
+        if (!mounted) return;
+        state = state.copyWith(clearUser: true);
+        return;
+      }
+      try {
+        final profile = await repo.loadUserProfile(firebaseUser);
+        if (!mounted) return;
+        if (!profile.isActive) {
+          await repo.signOut();
+          state = state.copyWith(clearUser: true);
+          return;
+        }
+        state = state.copyWith(currentUser: profile);
+      } catch (_) {
+        // Keep current state if transient Firestore read fails.
+      }
+    });
+  }
+
+  void setCurrentUser(AppUser user) {
+    state = state.copyWith(currentUser: user);
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
+
+  static bool _isEmail(String value) => value.contains('@');
+
+  static String _normalizePhone(String value) =>
+      value.replaceAll(RegExp(r'[\s\-()]'), '');
+
+  // --- Auth & Role ---
+  void loginAsRole(UserRole role) {
+    final user = switch (role) {
+      UserRole.customer => _customerUser,
+      UserRole.owner => _ownerUser,
+      UserRole.admin => _adminUser,
+    };
+    state = state.copyWith(currentUser: user);
+  }
+
+  String? registerAccount({
+    required String name,
+    required String identifier,
+    required String password,
+  }) {
+    final trimmed = identifier.trim();
+    final isEmail = _isEmail(trimmed);
+    final normalizedEmail = isEmail ? trimmed.toLowerCase() : '';
+    final normalizedPhone = isEmail ? '' : _normalizePhone(trimmed);
+
+    final exists = state.users.any((u) {
+      if (isEmail) {
+        return u.email.trim().toLowerCase() == normalizedEmail;
+      }
+      return _normalizePhone(u.phone) == normalizedPhone;
+    });
+    if (exists) {
+      return isEmail
+          ? 'អ៊ីមែលនេះមានគណនីរួចហើយ'
+          : 'លេខទូរស័ព្ទនេះមានគណនីរួចហើយ';
+    }
+
+    final newUser = AppUser(
+      id: 'cust_${DateTime.now().millisecondsSinceEpoch}',
+      name: name.trim(),
+      phone: isEmail ? '' : trimmed,
+      email: isEmail ? trimmed : '',
+      role: UserRole.customer,
+      district: 'បឹងកេងកង ១',
+    );
+    _userPasswords[newUser.id] = password;
+    state = state.copyWith(
+      currentUser: newUser,
+      users: [...state.users, newUser],
+    );
+    return null;
+  }
+
+  ({AppUser? user, String? error}) loginWithIdentifier({
+    required String identifier,
+    required String password,
+  }) {
+    final trimmed = identifier.trim();
+    final isEmail = _isEmail(trimmed);
+    final normalizedEmail = trimmed.toLowerCase();
+    final normalizedPhone = _normalizePhone(trimmed);
+
+    AppUser? matched;
+    for (final u in state.users) {
+      if (isEmail && u.email.trim().toLowerCase() == normalizedEmail) {
+        matched = u;
+        break;
+      }
+      if (!isEmail &&
+          u.phone.isNotEmpty &&
+          _normalizePhone(u.phone) == normalizedPhone) {
+        matched = u;
+        break;
+      }
+    }
+
+    if (matched == null) {
+      return (user: null, error: 'អ៊ីមែល ឬលេខទូរស័ព្ទមិនត្រឹមត្រូវទេ');
+    }
+
+    final savedPassword = _userPasswords[matched.id];
+    if (savedPassword != null && savedPassword != password) {
+      return (user: null, error: 'ពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ');
+    }
+
+    if (!matched.isActive) {
+      return (user: null, error: 'គណនីនេះត្រូវបានផ្អាកបណ្តោះអាសន្ន');
+    }
+
+    state = state.copyWith(currentUser: matched);
+    return (user: matched, error: null);
+  }
+
+  void logout() {
+    state = state.copyWith(clearUser: true);
+    if (!AppConfig.useMockData) {
+      _firebaseAuthRepo?.signOut();
+    }
+  }
+
+  void updateProfile({required String name, required String phone, String? district}) {
+    final user = state.currentUser;
+    if (user == null) return;
+    state = state.copyWith(
+      currentUser: user.copyWith(name: name, phone: phone, district: district),
+    );
+  }
+
+  // --- Favorites ---
+  void toggleFavorite(String salonId) {
+    final next = Set<String>.from(state.favoriteSalonIds);
+    if (!next.add(salonId)) {
+      next.remove(salonId);
+    }
+    state = state.copyWith(favoriteSalonIds: next);
+  }
+
+  // --- Bookings (Customer & Owner) ---
+  Booking createCustomerBooking({
+    required Salon salon,
+    required SalonService service,
+    StaffMember? staff,
+    required DateTime date,
+    required String timeSlot,
+    String? voucherCode,
+    double discountUsd = 0,
+    String? notes,
+    PaymentMethod paymentMethod = PaymentMethod.khqr,
+    PaymentStatus paymentStatus = PaymentStatus.pendingVerification,
+  }) {
+    final user = state.currentUser ?? _customerUser;
+    final id = 'bk_${DateTime.now().millisecondsSinceEpoch}';
+    final code = '#SBK-${1000 + state.bookings.length + 1}';
+    final total = (service.priceUsd - discountUsd).clamp(0.0, 9999.0);
+    final booking = Booking(
+      id: id,
+      code: code,
+      salonId: salon.id,
+      salonNameKm: salon.nameKm,
+      serviceId: service.id,
+      serviceNameKm: service.nameKm,
+      customerId: user.id,
+      customerName: user.name,
+      customerPhone: user.phone,
+      ownerId: salon.ownerId,
+      staffId: staff?.id,
+      staffName: staff?.name,
+      appointmentDate: date,
+      timeSlot: timeSlot,
+      durationMinutes: service.durationMinutes,
+      totalUsd: total,
+      status: BookingStatus.pending,
+      paymentStatus: paymentStatus,
+      paymentMethod: paymentMethod,
+      notes: notes,
+      voucherCode: voucherCode,
+      discountUsd: discountUsd,
+    );
+    state = state.copyWith(
+      bookings: [booking, ...state.bookings],
+      lastConfirmedBookingId: booking.id,
+    );
+    return booking;
+  }
+
+  Booking createWalkInBooking({
+    required String salonId,
+    required String walkInName,
+    required String walkInPhone,
+    required SalonService service,
+    StaffMember? staff,
+    required String timeSlot,
+    required PaymentMethod paymentMethod,
+  }) {
+    final salon = state.salons.firstWhere((s) => s.id == salonId);
+    final id = 'bk_walkin_${DateTime.now().millisecondsSinceEpoch}';
+    final code = '#SBK-${1000 + state.bookings.length + 1}';
+    final booking = Booking(
+      id: id,
+      code: code,
+      salonId: salon.id,
+      salonNameKm: salon.nameKm,
+      serviceId: service.id,
+      serviceNameKm: service.nameKm,
+      customerId: null,
+      ownerId: salon.ownerId,
+      staffId: staff?.id,
+      staffName: staff?.name,
+      appointmentDate: DateTime.now(),
+      timeSlot: timeSlot,
+      durationMinutes: service.durationMinutes,
+      totalUsd: service.priceUsd,
+      status: BookingStatus.confirmed,
+      paymentStatus: paymentMethod == PaymentMethod.khqr
+          ? PaymentStatus.paid
+          : PaymentStatus.unpaid,
+      paymentMethod: paymentMethod,
+      isWalkIn: true,
+      walkInName: walkInName,
+      walkInPhone: walkInPhone,
+    );
+    state = state.copyWith(bookings: [booking, ...state.bookings]);
+    return booking;
+  }
+
+  void updateBookingStatus(String bookingId, BookingStatus status) {
+    final updated = state.bookings.map((b) {
+      if (b.id != bookingId) return b;
+      return b.copyWith(
+        status: status,
+        paymentStatus: status == BookingStatus.completed
+            ? PaymentStatus.paid
+            : b.paymentStatus,
+      );
+    }).toList();
+    state = state.copyWith(bookings: updated);
+  }
+
+  void rescheduleBooking({
+    required String bookingId,
+    required DateTime newDate,
+    required String newTimeSlot,
+  }) {
+    final updated = state.bookings.map((b) {
+      if (b.id != bookingId) return b;
+      return b.copyWith(
+        appointmentDate: newDate,
+        timeSlot: newTimeSlot,
+        status: BookingStatus.confirmed,
+      );
+    }).toList();
+    state = state.copyWith(bookings: updated);
+  }
+
+  // --- Reviews ---
+  void addReview({
+    required String salonId,
+    required String serviceNameKm,
+    required double rating,
+    required String commentKm,
+  }) {
+    final user = state.currentUser ?? _customerUser;
+    final review = Review(
+      id: 'rev_${DateTime.now().millisecondsSinceEpoch}',
+      salonId: salonId,
+      customerId: user.id,
+      customerName: user.name,
+      serviceNameKm: serviceNameKm,
+      rating: rating,
+      commentKm: commentKm,
+      dateLabel: 'ថ្ងៃនេះ',
+    );
+    state = state.copyWith(reviews: [review, ...state.reviews]);
+  }
+
+  void replyToReview(String reviewId, String replyKm) {
+    final updated = state.reviews
+        .map((r) => r.id == reviewId ? r.copyWith(ownerReplyKm: replyKm) : r)
+        .toList();
+    state = state.copyWith(reviews: updated);
+  }
+
+  // --- Chat ---
+  void sendMessage({
+    required String threadId,
+    required String text,
+    required bool isFromCustomer,
+  }) {
+    final user = state.currentUser ?? _customerUser;
+    final msg = ChatMessage(
+      id: 'msg_${DateTime.now().millisecondsSinceEpoch}',
+      threadId: threadId,
+      senderId: user.id,
+      senderName: user.name,
+      isFromCustomer: isFromCustomer,
+      text: text,
+      timeLabel: 'ឥឡូវនេះ',
+    );
+    final threads = state.chatThreads.map((t) {
+      if (t.id != threadId) return t;
+      return t.copyWith(lastMessage: text, lastMessageTime: 'ឥឡូវនេះ', unreadCount: 0);
+    }).toList();
+    state = state.copyWith(
+      chatMessages: [...state.chatMessages, msg],
+      chatThreads: threads,
+    );
+  }
+
+  // --- Notifications ---
+  void markAllNotificationsRead() {
+    state = state.copyWith(
+      notifications:
+          state.notifications.map((n) => n.copyWith(isRead: true)).toList(),
+    );
+  }
+
+  // --- Owner Services, Staff, Working Hours, Gallery, Promotions, Salon Settings ---
+  void upsertService(SalonService service) {
+    final idx = state.services.indexWhere((s) => s.id == service.id);
+    if (idx >= 0) {
+      final list = [...state.services];
+      list[idx] = service;
+      state = state.copyWith(services: list);
+    } else {
+      state = state.copyWith(services: [service, ...state.services]);
+    }
+  }
+
+  void deleteService(String serviceId) {
+    state = state.copyWith(
+      services: state.services.where((s) => s.id != serviceId).toList(),
+    );
+  }
+
+  void addStaffMember(StaffMember member) {
+    state = state.copyWith(staff: [member, ...state.staff]);
+  }
+
+  void updateWorkingHours(String salonId, List<SalonWorkingDay> days) {
+    state = state.copyWith(
+      salons: state.salons
+          .map((s) => s.id == salonId ? s.copyWith(workingDays: days) : s)
+          .toList(),
+    );
+  }
+
+  void addGalleryPhoto(String salonId, String url) {
+    state = state.copyWith(
+      salons: state.salons.map((s) {
+        if (s.id != salonId) return s;
+        return s.copyWith(galleryUrls: [...s.galleryUrls, url]);
+      }).toList(),
+    );
+  }
+
+  void removeGalleryPhoto(String salonId, String url) {
+    state = state.copyWith(
+      salons: state.salons.map((s) {
+        if (s.id != salonId) return s;
+        return s.copyWith(
+          galleryUrls: s.galleryUrls.where((u) => u != url).toList(),
+        );
+      }).toList(),
+    );
+  }
+
+  void updateSalonProfile(Salon updated) {
+    state = state.copyWith(
+      salons: state.salons.map((s) => s.id == updated.id ? updated : s).toList(),
+    );
+  }
+
+  void updateSalonStatus(
+    String salonId,
+    SalonApprovalStatus status, {
+    String? reason,
+  }) {
+    state = state.copyWith(
+      salons: state.salons
+          .map(
+            (s) => s.id == salonId
+                ? s.copyWith(status: status, statusReason: reason)
+                : s,
+          )
+          .toList(),
+    );
+  }
+
+  // --- Admin Actions ---
+  void toggleUserActive(String userId) {
+    state = state.copyWith(
+      users: state.users
+          .map((u) => u.id == userId ? u.copyWith(isActive: !u.isActive) : u)
+          .toList(),
+    );
+  }
+
+  void resolveDispute(String disputeId, DisputeStatus status) {
+    state = state.copyWith(
+      disputes: state.disputes
+          .map((d) => d.id == disputeId ? d.copyWith(status: status) : d)
+          .toList(),
+    );
+  }
+
+  void addCategory(String category) {
+    if (category.trim().isEmpty || state.categories.contains(category.trim())) {
+      return;
+    }
+    state = state.copyWith(categories: [...state.categories, category.trim()]);
+  }
+
+  void removeCategory(String category) {
+    state = state.copyWith(
+      categories: state.categories.where((c) => c != category).toList(),
+    );
+  }
+
+  void addBanner(String title) {
+    if (title.trim().isEmpty) return;
+    state = state.copyWith(banners: [title.trim(), ...state.banners]);
+  }
+
+  void broadcastAnnouncement(String message) {
+    if (message.trim().isEmpty) return;
+    state = state.copyWith(
+      announcements: [message.trim(), ...state.announcements],
+      notifications: [
+        AppNotification(
+          id: 'noti_${DateTime.now().millisecondsSinceEpoch}',
+          titleKm: 'សេចក្តីជូនដំណឹងពីប្រព័ន្ធ',
+          bodyKm: message.trim(),
+          timeLabel: 'ឥឡូវនេះ',
+        ),
+        ...state.notifications,
+      ],
+    );
+  }
+
+  void updatePlatformCommission(int percent) {
+    state = state.copyWith(platformCommissionPercent: percent);
+  }
+
+  void addPromotion(Promotion promo) {
+    state = state.copyWith(promotions: [promo, ...state.promotions]);
+  }
+
+  void requestPayout({required String salonId, required double amountUsd, required String account}) {
+    final payout = Payout(
+      id: 'pay_${DateTime.now().millisecondsSinceEpoch}',
+      salonId: salonId,
+      amountUsd: amountUsd,
+      referenceCode: 'KHQR-${DateTime.now().millisecondsSinceEpoch % 100000}',
+      destinationAccount: account,
+      dateLabel: 'ថ្ងៃនេះ',
+      status: PayoutStatus.processing,
+    );
+    state = state.copyWith(payouts: [payout, ...state.payouts]);
+  }
+
+  void submitSupportTicket({
+    required String subjectKm,
+    required String categoryKm,
+    required String messageKm,
+  }) {
+    final user = state.currentUser ?? _customerUser;
+    final ticket = SupportTicket(
+      id: 'tkt_${DateTime.now().millisecondsSinceEpoch}',
+      userId: user.id,
+      subjectKm: subjectKm,
+      categoryKm: categoryKm,
+      messageKm: messageKm,
+      dateLabel: 'ថ្ងៃនេះ',
+    );
+    state = state.copyWith(tickets: [ticket, ...state.tickets]);
+  }
+
+  void submitSalonRequest(String nameAndLocation) {
+    state = state.copyWith(salonRequests: [nameAndLocation, ...state.salonRequests]);
+  }
+}
+
+final appDataProvider = StateNotifierProvider<AppDataNotifier, AppDataState>(
+  (ref) => AppDataNotifier(
+    AppConfig.useMockData ? null : ref.read(firebaseAuthRepositoryProvider),
+  ),
+);
+
+final authStateProvider = Provider<AppUser?>(
+  (ref) => ref.watch(appDataProvider).currentUser,
+);
+
+final currentUserRoleProvider = Provider<UserRole>(
+  (ref) => ref.watch(authStateProvider)?.role ?? UserRole.customer,
+);
+
+final localeProvider = StateProvider<Locale>((ref) => const Locale('km'));
+
+final salonFilterProvider = StateProvider<SalonFilterState>(
+  (ref) => const SalonFilterState(),
+);
+
+final bookingDraftProvider = StateProvider<BookingDraft>(
+  (ref) => BookingDraft(date: DateTime.now().add(const Duration(days: 1))),
+);
+
+final filteredSalonsProvider = Provider<List<Salon>>((ref) {
+  final state = ref.watch(appDataProvider);
+  final filter = ref.watch(salonFilterProvider);
+  var list = state.salons.where((s) => s.status == SalonApprovalStatus.approved);
+
+  if (filter.district != 'ទាំងអស់') {
+    list = list.where((s) => s.district == filter.district);
+  }
+  if (filter.category != 'ទាំងអស់') {
+    list = list.where((s) => s.categories.contains(filter.category));
+  }
+  if (filter.priceTier != null) {
+    list = list.where((s) => s.priceTier == filter.priceTier);
+  }
+  if (filter.minRating > 0) {
+    list = list.where((s) => s.rating >= filter.minRating);
+  }
+  if (filter.query.trim().isNotEmpty) {
+    final q = filter.query.trim().toLowerCase();
+    list = list.where(
+      (s) =>
+          s.nameKm.toLowerCase().contains(q) ||
+          s.name.toLowerCase().contains(q) ||
+          s.district.toLowerCase().contains(q) ||
+          s.categories.any((c) => c.toLowerCase().contains(q)),
+    );
+  }
+
+  final result = list.toList();
+  switch (filter.sortBy) {
+    case 'rating':
+      result.sort((a, b) => b.rating.compareTo(a.rating));
+    case 'distance':
+      result.sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    case 'price_low':
+      result.sort((a, b) => a.priceTier.length.compareTo(b.priceTier.length));
+    default:
+      result.sort((a, b) => b.reviewCount.compareTo(a.reviewCount));
+  }
+  return result;
+});
+
+/// Owner's primary salon in mock data.
+final ownerSalonProvider = Provider<Salon>((ref) {
+  final state = ref.watch(appDataProvider);
+  return state.salons.firstWhere(
+    (s) => s.ownerId == 'owner_1',
+    orElse: () => state.salons.first,
+  );
+});
+
+// --- Seed Data ---
+const _customerUser = AppUser(
+  id: 'cust_1',
+  name: 'សុខ ចន្ទ្រា',
+  phone: '012 889 456',
+  email: 'chantrea.sok@example.com',
+  role: UserRole.customer,
+  district: 'បឹងកេងកង ១',
+  loyaltyPoints: 420,
+);
+
+const _ownerUser = AppUser(
+  id: 'owner_1',
+  name: 'សុភា វឌ្ឍនា',
+  phone: '016 772 310',
+  email: 'sophea.owner@salonbookingkh.com',
+  role: UserRole.owner,
+  district: 'បឹងកេងកង ១',
+);
+
+const _adminUser = AppUser(
+  id: 'admin_1',
+  name: 'រដ្ឋា វិបុល (Admin)',
+  phone: '077 555 001',
+  email: 'admin@salonbookingkh.com',
+  role: UserRole.admin,
+  district: 'ដូនពេញ',
+);
+
+const List<SalonWorkingDay> _defaultWorkingDays = [
+  SalonWorkingDay(dayKey: 'mon', dayLabelKm: 'ច័ន្ទ', isOpen: true, openTime: '08:30', closeTime: '20:00'),
+  SalonWorkingDay(dayKey: 'tue', dayLabelKm: 'អង្គារ', isOpen: true, openTime: '08:30', closeTime: '20:00'),
+  SalonWorkingDay(dayKey: 'wed', dayLabelKm: 'ពុធ', isOpen: true, openTime: '08:30', closeTime: '20:00'),
+  SalonWorkingDay(dayKey: 'thu', dayLabelKm: 'ព្រហស្បតិ៍', isOpen: true, openTime: '08:30', closeTime: '20:00'),
+  SalonWorkingDay(dayKey: 'fri', dayLabelKm: 'សុក្រ', isOpen: true, openTime: '08:30', closeTime: '20:30'),
+  SalonWorkingDay(dayKey: 'sat', dayLabelKm: 'សៅរ៍', isOpen: true, openTime: '08:00', closeTime: '21:00'),
+  SalonWorkingDay(dayKey: 'sun', dayLabelKm: 'អាទិត្យ', isOpen: true, openTime: '09:00', closeTime: '20:00'),
+];
+
+AppDataState _seedData() {
+  final now = DateTime.now();
+  return AppDataState(
+    currentUser: _customerUser,
+    salons: const [
+      Salon(
+        id: 'salon_1',
+        ownerId: 'owner_1',
+        name: 'Apsara Rose Beauty & Spa',
+        nameKm: 'អប្សរា រ៉ូស ប៊ីយូធី & ស្ប៉ា',
+        district: 'បឹងកេងកង ១',
+        addressKm: 'ផ្ទះលេខ ៤២ ផ្លូវ ៣១០ សង្កាត់បឹងកេងកង ១',
+        phone: '016 772 310',
+        descriptionKm:
+            'ហាងកែសម្ផស្ស និងថែរក្សាសក់ទំនើបនៅកណ្តាល BKK1 ជាមួយផលិតផលសរីរាង្គ និងជាងជំនាញ។',
+        rating: 4.9,
+        reviewCount: 218,
+        distanceKm: 0.8,
+        priceTier: r'$$',
+        coverImageUrl:
+            'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800',
+        categories: ['កាត់សក់', 'លាបពណ៌សក់', 'ថែរក្សាមុខ', 'ស្ប៉ា និងម៉ាស្សា'],
+        galleryUrls: [
+          'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800',
+          'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800',
+          'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=800',
+        ],
+        khqrMerchantName: 'APSARA ROSE SALON',
+        khqrAccountId: 'apsara_rose@aba',
+        workingDays: _defaultWorkingDays,
+      ),
+      Salon(
+        id: 'salon_2',
+        ownerId: 'owner_2',
+        name: 'Champa Studio Daun Penh',
+        nameKm: 'ចំប៉ា ស្ទូឌីយ៉ូ ដូនពេញ',
+        district: 'ដូនពេញ',
+        addressKm: 'ផ្លូវ ១៧៨ ក្បែរសារមន្ទីរជាតិ ខណ្ឌដូនពេញ',
+        phone: '012 440 221',
+        descriptionKm:
+            'ជំនាញកាត់សក់បុរស-នារី លាបពណ៌ និងតុបតែងមុខសម្រាប់កម្មវិធីពិសេស។',
+        rating: 4.7,
+        reviewCount: 142,
+        distanceKm: 1.9,
+        priceTier: r'$$',
+        coverImageUrl:
+            'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=800',
+        categories: ['កាត់សក់', 'តុបតែងមុខ', 'លាបពណ៌សក់'],
+        galleryUrls: [
+          'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?w=800',
+          'https://images.unsplash.com/photo-1562322140-8baeececf3df?w=800',
+        ],
+        khqrMerchantName: 'CHAMPA STUDIO KH',
+        khqrAccountId: 'champa_studio@acleda',
+        workingDays: _defaultWorkingDays,
+      ),
+      Salon(
+        id: 'salon_3',
+        ownerId: 'owner_3',
+        name: 'Khmersilk Nail & Lash Chamkarmon',
+        nameKm: 'ខ្មែរស៊ីល ណែល & ឡាស ចំការមន',
+        district: 'ចំការមន',
+        addressKm: 'មហាវិថីព្រះនរោត្តម សង្កាត់ទន្លេបាសាក់',
+        phone: '093 661 889',
+        descriptionKm:
+            'សេវាកម្មធ្វើក្រចក Gel តរោមភ្នែក និងថែរក្សាស្បែកមុខបែបកូរ៉េ។',
+        rating: 4.8,
+        reviewCount: 96,
+        distanceKm: 2.3,
+        priceTier: r'$',
+        coverImageUrl:
+            'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800',
+        categories: ['ធ្វើក្រចក', 'ថែរក្សាមុខ'],
+        galleryUrls: [
+          'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800',
+        ],
+        khqrMerchantName: 'KHMERSILK NAIL',
+        khqrAccountId: 'khmersilk@wing',
+        workingDays: _defaultWorkingDays,
+      ),
+      Salon(
+        id: 'salon_4',
+        ownerId: 'owner_4',
+        name: 'TK Luxury Hair & Spa',
+        nameKm: 'ធីខេ ឡាក់សឺរី ហ៊ែរ & ស្ប៉ា',
+        district: 'ទួលគោក',
+        addressKm: 'ផ្លូវ ៣១៥ សង្កាត់បឹងកក់ ២ ខណ្ឌទួលគោក',
+        phone: '089 321 900',
+        descriptionKm:
+            'បរិយាកាសស្ងប់ស្ងាត់ ផាសុកភាព និងសេវាកម្មស្ប៉ាសក់កម្រិតខ្ពស់។',
+        rating: 4.6,
+        reviewCount: 74,
+        distanceKm: 4.1,
+        priceTier: r'$$$',
+        coverImageUrl:
+            'https://images.unsplash.com/photo-1559599101-f09722fb4948?w=800',
+        categories: ['កាត់សក់', 'ស្ប៉ា និងម៉ាស្សា', 'លាបពណ៌សក់'],
+        workingDays: _defaultWorkingDays,
+      ),
+      Salon(
+        id: 'salon_5',
+        ownerId: 'owner_5',
+        name: 'Sen Sok Bloom Salon',
+        nameKm: 'សែនសុខ ប្លូម សាឡន',
+        district: 'សែនសុខ',
+        addressKm: 'ជិតផ្សារអ៊ីអន ២ សង្កាត់ភ្នំពេញថ្មី',
+        phone: '015 510 772',
+        descriptionKm:
+            'ហាងកាត់សក់ និងថែរក្សាសម្ផស្សសម្រាប់គ្រួសារ តម្លៃសមរម្យ និងស្អាតបាត។',
+        rating: 4.5,
+        reviewCount: 53,
+        distanceKm: 6.4,
+        priceTier: r'$',
+        coverImageUrl:
+            'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800',
+        categories: ['កាត់សក់', 'ធ្វើក្រចក', 'តុបតែងមុខ'],
+        workingDays: _defaultWorkingDays,
+      ),
+      Salon(
+        id: 'salon_6',
+        ownerId: 'owner_6',
+        name: 'Nary Glow Studio',
+        nameKm: 'ណារី ក្លូ ស្ទូឌីយ៉ូ',
+        district: 'ចំការមន',
+        addressKm: 'ផ្លូវ ៣៦០ សង្កាត់បឹងកេងកង ៣ ខណ្ឌចំការមន',
+        phone: '088 912 334',
+        descriptionKm: 'ហាងថែរក្សាស្បែកមុខ និងធ្វើក្រចកទំនើប (ស្នើសុំចុះឈ្មោះថ្មី)។',
+        rating: 0,
+        reviewCount: 0,
+        distanceKm: 2.1,
+        priceTier: r'$$',
+        coverImageUrl:
+            'https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1?w=800',
+        categories: ['ថែរក្សាមុខ', 'ធ្វើក្រចក'],
+        status: SalonApprovalStatus.pending,
+        workingDays: _defaultWorkingDays,
+      ),
+    ],
+    services: const [
+      SalonService(
+        id: 'srv_1',
+        salonId: 'salon_1',
+        nameKm: 'កាត់សក់ និងផ្លុំម៉ូដនារី',
+        nameEn: 'Women Haircut & Blowdry',
+        categoryKm: 'កាត់សក់',
+        priceUsd: 15,
+        durationMinutes: 45,
+        descriptionKm: 'រួមបញ្ចូលការកក់សក់ និងផ្លុំម៉ូដតាមចំណង់ចំណូលចិត្ត។',
+      ),
+      SalonService(
+        id: 'srv_2',
+        salonId: 'salon_1',
+        nameKm: 'លាបពណ៌សក់ Balayage សរីរាង្គ',
+        nameEn: 'Organic Balayage Color',
+        categoryKm: 'លាបពណ៌សក់',
+        priceUsd: 45,
+        durationMinutes: 120,
+        descriptionKm: 'ថ្នាំលាបសក់គ្មានជាតិអាម៉ូញាក់ ជួយរក្សាសក់ឱ្យទន់រលោង។',
+      ),
+      SalonService(
+        id: 'srv_3',
+        salonId: 'salon_1',
+        nameKm: 'ស្ប៉ាមុខ និងម៉ាស្សាបន្ធូរអារម្មណ៍',
+        nameEn: 'Relaxing Facial Spa',
+        categoryKm: 'ថែរក្សាមុខ',
+        priceUsd: 25,
+        durationMinutes: 60,
+      ),
+      SalonService(
+        id: 'srv_4',
+        salonId: 'salon_2',
+        nameKm: 'កាត់សក់ទាន់សម័យ',
+        nameEn: 'Modern Haircut',
+        categoryKm: 'កាត់សក់',
+        priceUsd: 12,
+        durationMinutes: 40,
+      ),
+      SalonService(
+        id: 'srv_5',
+        salonId: 'salon_3',
+        nameKm: 'ធ្វើក្រចក Gel ដៃ និងជើង',
+        nameEn: 'Gel Manicure & Pedicure',
+        categoryKm: 'ធ្វើក្រចក',
+        priceUsd: 18,
+        durationMinutes: 75,
+      ),
+    ],
+    staff: const [
+      StaffMember(
+        id: 'stf_1',
+        salonId: 'salon_1',
+        name: 'កញ្ញា ស្រីពេជ្រ',
+        roleKm: 'ជាងកាត់សក់ជំនាញ',
+        phone: '012 333 111',
+        rating: 4.9,
+      ),
+      StaffMember(
+        id: 'stf_2',
+        salonId: 'salon_1',
+        name: 'លោក ដារ៉ា',
+        roleKm: 'អ្នកជំនាញលាបពណ៌សក់',
+        phone: '017 444 222',
+        rating: 4.8,
+      ),
+      StaffMember(
+        id: 'stf_3',
+        salonId: 'salon_1',
+        name: 'កញ្ញា ម៉ាលីស',
+        roleKm: 'អ្នកជំនាញថែរក្សាមុខ',
+        phone: '096 555 333',
+        rating: 4.9,
+      ),
+    ],
+    bookings: [
+      Booking(
+        id: 'bk_1',
+        code: '#SBK-1042',
+        salonId: 'salon_1',
+        salonNameKm: 'អប្សរា រ៉ូស ប៊ីយូធី & ស្ប៉ា',
+        serviceId: 'srv_1',
+        serviceNameKm: 'កាត់សក់ និងផ្លុំម៉ូដនារី',
+        customerId: 'cust_1',
+        customerName: 'សុខ ចន្ទ្រា',
+        customerPhone: '012 889 456',
+        ownerId: 'owner_1',
+        staffId: 'stf_1',
+        staffName: 'កញ្ញា ស្រីពេជ្រ',
+        appointmentDate: now.add(const Duration(days: 1)),
+        timeSlot: '10:30',
+        durationMinutes: 45,
+        totalUsd: 15,
+        status: BookingStatus.confirmed,
+        paymentStatus: PaymentStatus.paid,
+      ),
+      Booking(
+        id: 'bk_2',
+        code: '#SBK-1043',
+        salonId: 'salon_3',
+        salonNameKm: 'ខ្មែរស៊ីល ណែល & ឡាស ចំការមន',
+        serviceId: 'srv_5',
+        serviceNameKm: 'ធ្វើក្រចក Gel ដៃ និងជើង',
+        customerId: 'cust_1',
+        customerName: 'សុខ ចន្ទ្រា',
+        customerPhone: '012 889 456',
+        ownerId: 'owner_3',
+        appointmentDate: now.add(const Duration(days: 3)),
+        timeSlot: '14:00',
+        durationMinutes: 75,
+        totalUsd: 18,
+        status: BookingStatus.pending,
+        paymentStatus: PaymentStatus.pendingVerification,
+      ),
+      Booking(
+        id: 'bk_3',
+        code: '#SBK-1029',
+        salonId: 'salon_2',
+        salonNameKm: 'ចំប៉ា ស្ទូឌីយ៉ូ ដូនពេញ',
+        serviceId: 'srv_4',
+        serviceNameKm: 'កាត់សក់ទាន់សម័យ',
+        customerId: 'cust_1',
+        customerName: 'សុខ ចន្ទ្រា',
+        customerPhone: '012 889 456',
+        ownerId: 'owner_2',
+        appointmentDate: now.subtract(const Duration(days: 5)),
+        timeSlot: '16:00',
+        durationMinutes: 40,
+        totalUsd: 12,
+        status: BookingStatus.completed,
+        paymentStatus: PaymentStatus.paid,
+      ),
+      Booking(
+        id: 'bk_4',
+        code: '#SBK-1044',
+        salonId: 'salon_1',
+        salonNameKm: 'អប្សរា រ៉ូស ប៊ីយូធី & ស្ប៉ា',
+        serviceId: 'srv_2',
+        serviceNameKm: 'លាបពណ៌សក់ Balayage សរីរាង្គ',
+        ownerId: 'owner_1',
+        staffId: 'stf_2',
+        staffName: 'លោក ដារ៉ា',
+        appointmentDate: now,
+        timeSlot: '13:30',
+        durationMinutes: 120,
+        totalUsd: 45,
+        status: BookingStatus.confirmed,
+        paymentStatus: PaymentStatus.unpaid,
+        paymentMethod: PaymentMethod.cash,
+        isWalkIn: true,
+        walkInName: 'លី ណារី (Walk-in)',
+        walkInPhone: '077 998 112',
+      ),
+    ],
+    reviews: const [
+      Review(
+        id: 'rev_1',
+        salonId: 'salon_1',
+        customerId: 'cust_1',
+        customerName: 'សុខ ចន្ទ្រា',
+        serviceNameKm: 'កាត់សក់ និងផ្លុំម៉ូដនារី',
+        rating: 5.0,
+        commentKm: 'សេវាកម្មល្អណាស់ ជាងរួសរាយ ហើយហាងស្អាតមានផាសុកភាព។',
+        dateLabel: '២ ថ្ងៃមុន',
+        ownerReplyKm: 'សូមអរគុណច្រើនបងចន្ទ្រា! រីករាយដែលបានបម្រើសេវាកម្មជូនបង។',
+      ),
+      Review(
+        id: 'rev_2',
+        salonId: 'salon_1',
+        customerId: 'cust_2',
+        customerName: 'កញ្ញា វីរៈ',
+        serviceNameKm: 'ស្ប៉ាមុខ និងម៉ាស្សាបន្ធូរអារម្មណ៍',
+        rating: 4.8,
+        commentKm: 'ស្ប៉ាមុខធ្វើឱ្យស្បែកស្រស់ថ្លា និងបន្ធូរអារម្មណ៍បានល្អ។',
+        dateLabel: '១ សប្តាហ៍មុន',
+      ),
+    ],
+    promotions: const [
+      Promotion(
+        id: 'promo_1',
+        salonId: 'salon_1',
+        titleKm: 'បញ្ចុះតម្លៃ 20% សម្រាប់ការកក់លើកដំបូង',
+        code: 'WELCOME20',
+        discountPercent: 20,
+        maxDiscountUsd: 10,
+        validUntilLabel: '៣១ ធ្នូ ២០២៦',
+        usageCount: 38,
+      ),
+      Promotion(
+        id: 'promo_2',
+        salonId: 'salon_1',
+        titleKm: 'បញ្ចុះតម្លៃ 15% ចុងសប្តាហ៍ BKK1',
+        code: 'BKK15',
+        discountPercent: 15,
+        maxDiscountUsd: 8,
+        validUntilLabel: '១៥ មករា ២០២៧',
+        usageCount: 19,
+      ),
+    ],
+    chatThreads: const [
+      ChatThread(
+        id: 'thr_1',
+        salonId: 'salon_1',
+        salonNameKm: 'អប្សរា រ៉ូស ប៊ីយូធី & ស្ប៉ា',
+        customerId: 'cust_1',
+        customerName: 'សុខ ចន្ទ្រា',
+        lastMessage: 'សួស្តីបង! ថ្ងៃស្អែកម៉ោង ១០:៣០ មានកន្លែងទំនេរណាបង។',
+        lastMessageTime: '១០:១៥',
+        unreadCount: 1,
+      ),
+      ChatThread(
+        id: 'thr_2',
+        salonId: 'salon_3',
+        salonNameKm: 'ខ្មែរស៊ីល ណែល & ឡាស ចំការមន',
+        customerId: 'cust_1',
+        customerName: 'សុខ ចន្ទ្រា',
+        lastMessage: 'សូមអរគុណសម្រាប់ការកក់សេវាកម្មជាមួយហាងយើងខ្ញុំ!',
+        lastMessageTime: 'ម្សិលមិញ',
+        unreadCount: 0,
+      ),
+    ],
+    chatMessages: const [
+      ChatMessage(
+        id: 'm_1',
+        threadId: 'thr_1',
+        senderId: 'cust_1',
+        senderName: 'សុខ ចន្ទ្រា',
+        isFromCustomer: true,
+        text: 'សួស្តី! តើថ្ងៃស្អែកម៉ោង ១០:៣០ មានជាងទំនេរទេ?',
+        timeLabel: '១០:១២',
+      ),
+      ChatMessage(
+        id: 'm_2',
+        threadId: 'thr_1',
+        senderId: 'owner_1',
+        senderName: 'អប្សរា រ៉ូស ប៊ីយូធី & ស្ប៉ា',
+        isFromCustomer: false,
+        text: 'សួស្តីបង! ថ្ងៃស្អែកម៉ោង ១០:៣០ មានកន្លែងទំនេរណាបង។',
+        timeLabel: '១០:១៥',
+      ),
+    ],
+    notifications: const [
+      AppNotification(
+        id: 'noti_1',
+        titleKm: 'ការកក់ #SBK-1042 ត្រូវបានបញ្ជាក់',
+        bodyKm: 'ហាង អប្សរា រ៉ូស បានបញ្ជាក់ការណាត់ជួបរបស់អ្នកនៅម៉ោង ១០:៣០។',
+        timeLabel: '១៥ នាទីមុន',
+      ),
+      AppNotification(
+        id: 'noti_2',
+        titleKm: 'ប្រូម៉ូសិនពិសេស WELCOME20',
+        bodyKm: 'ប្រើកូដ WELCOME20 ដើម្បីទទួលបានការបញ្ចុះតម្លៃ 20% ថ្ងៃនេះ!',
+        timeLabel: '២ ម៉ោងមុន',
+        isRead: true,
+      ),
+    ],
+    payouts: const [
+      Payout(
+        id: 'pay_1',
+        salonId: 'salon_1',
+        amountUsd: 320,
+        referenceCode: 'KHQR-88241',
+        destinationAccount: 'apsara_rose@aba',
+        dateLabel: '០៥ ធ្នូ ២០២៦',
+        status: PayoutStatus.completed,
+      ),
+      Payout(
+        id: 'pay_2',
+        salonId: 'salon_1',
+        amountUsd: 215,
+        referenceCode: 'KHQR-88109',
+        destinationAccount: 'apsara_rose@aba',
+        dateLabel: '២៨ វិច្ឆិកា ២០២៦',
+        status: PayoutStatus.completed,
+      ),
+    ],
+    disputes: const [
+      Dispute(
+        id: 'dsp_1',
+        bookingCode: '#SBK-1018',
+        salonNameKm: 'ចំប៉ា ស្ទូឌីយ៉ូ ដូនពេញ',
+        customerName: 'ម៉ៅ សុផល',
+        reasonKm: 'អតិថិជនស្នើសុំសងប្រាក់វិញដោយសារពន្យារពេលយូរ',
+        amountUsd: 18,
+        dateLabel: '០៩ ធ្នូ ២០២៦',
+        status: DisputeStatus.open,
+      ),
+    ],
+    tickets: const [],
+    favoriteSalonIds: const {'salon_1', 'salon_3'},
+    salonRequests: const [],
+    users: const [
+      _customerUser,
+      _ownerUser,
+      AppUser(
+        id: 'cust_2',
+        name: 'កញ្ញា វីរៈ',
+        phone: '092 114 889',
+        email: 'vireak@example.com',
+        role: UserRole.customer,
+        district: 'ទួលគោក',
+        loyaltyPoints: 180,
+      ),
+      AppUser(
+        id: 'owner_2',
+        name: 'ចាន់ មករា',
+        phone: '012 440 221',
+        email: 'makara@champa.kh',
+        role: UserRole.owner,
+        district: 'ដូនពេញ',
+      ),
+      _adminUser,
+    ],
+    categories: const [
+      'កាត់សក់',
+      'លាបពណ៌សក់',
+      'ថែរក្សាមុខ',
+      'ធ្វើក្រចក',
+      'ស្ប៉ា និងម៉ាស្សា',
+      'តុបតែងមុខ',
+    ],
+    banners: const [
+      'ប្រូម៉ូសិនចុងឆ្នាំ WELCOME20 — បញ្ចុះ 20%',
+      'ហាងស្ប៉ាល្បីៗនៅ BKK1 និងដូនពេញ',
+    ],
+    announcements: const [
+      'ប្រព័ន្ធ KHQR ដំណើរការជាធម្មតា 24/7 សម្រាប់គ្រប់ធនាគារ Bakong។',
+    ],
+    platformCommissionPercent: 10,
+  );
+}

@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ព័ត៌មានហាង និងការកំណត់ (ម្ចាស់ហាង) — SalonBookingKH</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E295A8',
+        'on-primary': '#1F1F1F',
+        'primary-soft': '#F6D6DE',
+        'on-primary-soft': '#7D2E46',
+        'accent-text': '#7D2E46',
+        'surface': '#FAF5F2',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F0ED',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#6E6A6B',
+        'outline': '#E6E2DF',
+        'input-border': '#EFE7E4',
+        'outline-variant': '#F3DDE1',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#1F502B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'input': '14px',
+        'md': '16px',
+        'card': '18px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  body, .font-display, .font-headline, .font-title, .font-body, .font-label { font-family: 'Noto Sans Khmer', 'Red Hat Display', 'Commissioner', sans-serif; line-height: 1.55; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 flex flex-col gap-lg px-page-margin pt-lg pb-xl">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-md">
+        <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">ព័ត៌មានហាង</h1>
+        <button type="button" data-design-text-token="label-md" class="font-label text-label-md font-semibold text-accent-text hover:opacity-80 transition-opacity duration-state-change">កែសម្រួល</button>
+      </header>
+
+      <!-- Salon Info Card -->
+      <section aria-label="ព័ត៌មានហាង" class="rounded-card bg-surface-container border border-input-border p-md flex items-center gap-md">
+        <div class="w-20 h-20 shrink-0 rounded-md bg-primary-soft flex items-center justify-center text-on-primary-soft">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">storefront</span>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-col gap-xs">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">កន្និកា ប៊ីយូធី</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">ផ្លូវ 51, ខណ្ឌដូនពេញ, ភ្នំពេញ</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">012 345 678</p>
+        </div>
+      </section>
+
+      <!-- Working Hours Card -->
+      <section aria-label="ម៉ោងធ្វើការ" class="rounded-card bg-surface-container border border-input-border p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">ម៉ោងធ្វើការ</h2>
+          <button type="button" data-design-text-token="label-md" class="font-label text-label-md font-semibold text-accent-text hover:opacity-80 transition-opacity duration-state-change">កែសម្រួល</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-md">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">ចន្ទ – អាទិត្យ</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface tabular-nums">09:00 – 20:00</span>
+        </div>
+
+        <div class="border-t border-input-border pt-md flex items-center justify-between gap-md">
+          <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">ទទួលការកក់</span>
+          <button type="button" role="switch" aria-checked="true" id="accepting-bookings-switch" aria-label="ទទួលការកក់" class="w-11 h-6 rounded-full bg-primary p-xs flex items-center justify-end transition-all duration-state-change">
+            <span class="w-4 h-4 rounded-full bg-surface-container"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Staff Roster Card -->
+      <section aria-label="បញ្ជីបុគ្គលិក" class="rounded-card bg-surface-container border border-input-border p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">បុគ្គលិក (3)</h2>
+          <button type="button" data-design-text-token="label-md" class="font-label text-label-md font-semibold text-accent-text hover:opacity-80 transition-opacity duration-state-change">+ បន្ថែម</button>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center gap-md">
+            <div class="w-10 h-10 shrink-0 rounded-full bg-primary-soft text-accent-text flex items-center justify-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md font-bold">សភ</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">សុភា</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">ជាងសក់ជាន់ខ្ពស់</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-md">
+            <div class="w-10 h-10 shrink-0 rounded-full bg-primary-soft text-accent-text flex items-center justify-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md font-bold">តរ</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">តារា</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">អ្នកជំនាញថែរក្សាសក់</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-md">
+            <div class="w-10 h-10 shrink-0 rounded-full bg-primary-soft text-accent-text flex items-center justify-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md font-bold">មល</span>
+            </div>
+            <div class="flex flex-col">
+              <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">ម៉ាលីស</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">អ្នកជំនាញធ្វើក្រចក</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Communication Menu Card -->
+      <section aria-label="ការទំនាក់ទំនងហាង" class="rounded-card bg-surface-container border border-input-border overflow-hidden">
+        <a href="../owner-messages-khmer/OwnerMessagesKhmer.html" class="flex items-center justify-between gap-md p-md hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">
+          <div class="flex items-center gap-md">
+            <span class="w-9 h-9 rounded-full bg-primary-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px] text-accent-text" aria-hidden="true">chat_bubble_outline</span>
+            </span>
+            <span data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface">សារ</span>
+          </div>
+          <div class="flex items-center gap-sm shrink-0">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm font-semibold px-sm py-xs rounded-full bg-primary-soft text-accent-text">2 មិនទាន់អាន</span>
+            <span class="material-symbols-outlined text-[20px] text-on-surface-muted" aria-hidden="true">chevron_right</span>
+          </div>
+        </a>
+      </section>
+
+      <!-- Account Actions -->
+      <div class="pt-xs">
+        <button type="button" class="w-full inline-flex items-center justify-center rounded-full bg-surface-container border border-input-border text-on-surface px-xl py-md font-label text-label-lg font-medium transition-colors duration-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">
+          <span data-design-text-token="label-lg">ចាកចេញ</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Owner Bottom Navigation Bar -->
+    <nav aria-label="ម៉ឺនុយម្ចាស់ហាង" class="sticky bottom-0 z-20 w-full bg-surface-container border-t border-input-border px-md py-sm">
+      <div class="grid grid-cols-4 text-center">
+        <a href="#" class="flex flex-col items-center gap-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="inline-flex items-center justify-center rounded-full px-md py-xs">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 0;" aria-hidden="true">grid_view</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md font-normal">ផ្ទាំងគ្រប់គ្រង</span>
+        </a>
+        <a href="#" class="flex flex-col items-center gap-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="inline-flex items-center justify-center rounded-full px-md py-xs">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 0;" aria-hidden="true">calendar_today</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md font-normal">ការកក់</span>
+        </a>
+        <a href="#" class="flex flex-col items-center gap-xs text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+          <span class="inline-flex items-center justify-center rounded-full px-md py-xs">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: &#39;FILL&#39; 0;" aria-hidden="true">content_cut</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md font-normal">សេវាកម្ម</span>
+        </a>
+        <a href="#" aria-current="page" class="flex flex-col items-center gap-xs">
+          <span class="inline-flex items-center justify-center rounded-full bg-primary-soft px-md py-xs">
+            <span class="material-symbols-outlined text-[24px] text-accent-text" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">storefront</span>
+          </span>
+          <span data-design-text-token="label-md" class="font-label text-label-md font-bold text-accent-text">ហាង</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    var bookingSwitch = document.getElementById('accepting-bookings-switch');
+    if (bookingSwitch) {
+      bookingSwitch.addEventListener('click', function () {
+        var on = bookingSwitch.getAttribute('aria-checked') === 'true';
+        var next = !on;
+        bookingSwitch.setAttribute('aria-checked', next ? 'true' : 'false');
+        bookingSwitch.classList.toggle('justify-end', next);
+        bookingSwitch.classList.toggle('justify-start', !next);
+        bookingSwitch.classList.toggle('bg-primary', next);
+        bookingSwitch.classList.toggle('bg-outline', !next);
+      });
+    }
+  </script>
+
+
+</body></html>

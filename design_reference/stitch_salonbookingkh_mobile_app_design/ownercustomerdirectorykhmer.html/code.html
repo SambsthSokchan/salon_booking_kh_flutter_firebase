@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>បញ្ជីអតិថិជន / CRM (ម្ចាស់ហាង) — SalonBookingKH</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E295A8',
+        'on-primary': '#1F1F1F',
+        'primary-soft': '#F6D6DE',
+        'on-primary-soft': '#7D2E46',
+        'accent-text': '#7D2E46',
+        'surface': '#FAF5F2',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F0ED',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#6E6A6B',
+        'outline': '#E6E2DF',
+        'input-border': '#EFE7E4',
+        'outline-variant': '#F3DDE1',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#1F502B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'input': '14px',
+        'md': '16px',
+        'card': '18px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  body, .font-display, .font-headline, .font-title, .font-body, .font-label { font-family: 'Noto Sans Khmer', 'Red Hat Display', 'Commissioner', sans-serif; line-height: 1.55; }</style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 flex flex-col gap-md px-page-margin pt-lg pb-xl">
+      <!-- Top Header -->
+      <header class="flex items-start gap-sm">
+        <button type="button" aria-label="ត្រឡប់ក្រោយ" class="inline-flex items-center justify-center w-10 h-10 -ml-sm shrink-0 rounded-full text-on-surface hover:bg-primary-soft transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <div class="flex flex-col gap-xs">
+          <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">អតិថិជនរបស់ខ្ញុំ</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">អតិថិជនសរុប 128 នាក់</p>
+        </div>
+      </header>
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+        <input id="customer-search" type="search" placeholder="ស្វែងរកឈ្មោះ ឬលេខទូរស័ព្ទអតិថិជន..." aria-label="ស្វែងរកឈ្មោះ ឬលេខទូរស័ព្ទអតិថិជន" class="w-full rounded-full bg-surface-container border border-input-border pl-2xl pr-md py-md font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+      </div>
+
+      <!-- Filter Chips -->
+      <nav aria-label="ត្រងអតិថិជន" class="flex flex-wrap items-center gap-sm" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-filter="all" class="crm-chip rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md font-bold transition-colors duration-state-change">
+          <span data-design-text-token="label-md">ទាំងអស់</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-filter="vip" class="crm-chip rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md font-medium transition-colors duration-state-change">
+          <span data-design-text-token="label-md" class="tabular-nums">VIP (5+ ដង)</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-filter="recent" class="crm-chip rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md font-medium transition-colors duration-state-change">
+          <span data-design-text-token="label-md">ថ្មីៗ</span>
+        </button>
+      </nav>
+
+      <!-- Customer List -->
+      <section aria-label="បញ្ជីអតិថិជន" class="flex flex-col gap-sm">
+        <article data-vip="true" data-recent="true" data-search="ខឿន ធីតា khoeun thida 012 345 678" class="customer-card rounded-card bg-surface-container border border-input-border p-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-11 h-11 shrink-0 rounded-full bg-primary-soft flex items-center justify-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md font-bold text-on-primary-soft">ខធ</span>
+            </div>
+            <div class="flex flex-col gap-xs min-w-0">
+              <div class="flex items-center gap-sm flex-wrap">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg font-bold text-on-surface">ខឿន ធីតា</span>
+                <span data-design-text-token="label-sm" class="rounded-full bg-primary-soft text-on-primary-soft px-sm py-xs font-label text-label-sm font-semibold">VIP</span>
+              </div>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">012 345 678 · មក 6 ដង</span>
+            </div>
+          </div>
+          <span data-design-text-token="title-lg" class="shrink-0 font-title text-title-lg font-bold text-accent-text tabular-nums">$96</span>
+        </article>
+
+        <article data-vip="false" data-recent="true" data-search="ស្រីពៅ មាស sreypov meas 092 881 234" class="customer-card rounded-card bg-surface-container border border-input-border p-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-11 h-11 shrink-0 rounded-full bg-primary-soft flex items-center justify-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md font-bold text-on-primary-soft">សម</span>
+            </div>
+            <div class="flex flex-col gap-xs min-w-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg font-bold text-on-surface">ស្រីពៅ មាស</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">092 881 234 · មក 3 ដង</span>
+            </div>
+          </div>
+          <span data-design-text-token="title-lg" class="shrink-0 font-title text-title-lg font-bold text-accent-text tabular-nums">$38</span>
+        </article>
+
+        <article data-vip="false" data-recent="true" data-search="ចាន់ណារី គីម channary kim 016 772 901" class="customer-card rounded-card bg-surface-container border border-input-border p-md flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm min-w-0">
+            <div class="w-11 h-11 shrink-0 rounded-full bg-primary-soft flex items-center justify-center">
+              <span data-design-text-token="label-md" class="font-label text-label-md font-bold text-on-primary-soft">ចគ</span>
+            </div>
+            <div class="flex flex-col gap-xs min-w-0">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg font-bold text-on-surface">ចាន់ណារី គីម</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">016 772 901 · មក 1 ដង</span>
+            </div>
+          </div>
+          <span data-design-text-token="title-lg" class="shrink-0 font-title text-title-lg font-bold text-accent-text tabular-nums">$10</span>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    var chips = document.querySelectorAll('.crm-chip');
+    var cards = document.querySelectorAll('.customer-card');
+    var searchInput = document.getElementById('customer-search');
+    var activeFilter = 'all';
+
+    function applyFilters() {
+      var q = searchInput.value.trim().toLowerCase();
+      cards.forEach(function (card) {
+        var matchesFilter = activeFilter === 'all'
+          || (activeFilter === 'vip' && card.getAttribute('data-vip') === 'true')
+          || (activeFilter === 'recent' && card.getAttribute('data-recent') === 'true');
+        var matchesSearch = !q || card.getAttribute('data-search').indexOf(q) !== -1;
+        card.classList.toggle('hidden', !(matchesFilter && matchesSearch));
+      });
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        activeFilter = chip.getAttribute('data-filter');
+        chips.forEach(function (item) {
+          var active = item === chip;
+          item.setAttribute('aria-selected', active ? 'true' : 'false');
+          item.className = active
+            ? 'crm-chip rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md font-bold transition-colors duration-state-change'
+            : 'crm-chip rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md font-medium transition-colors duration-state-change';
+        });
+        applyFilters();
+      });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+  </script>
+
+
+</body></html>

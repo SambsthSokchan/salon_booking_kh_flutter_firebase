@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>តម្រង និងតម្រៀបហាង — SalonBookingKH</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E295A8',
+        'on-primary': '#1F1F1F',
+        'primary-soft': '#F6D6DE',
+        'on-primary-soft': '#7D2E46',
+        'accent-text': '#7D2E46',
+        'surface': '#FAF5F2',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F0ED',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#6E6A6B',
+        'outline': '#E6E2DF',
+        'input-border': '#EFE7E4',
+        'outline-variant': '#F3DDE1',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#1F502B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'input': '14px',
+        'md': '16px',
+        'card': '18px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Commissioner:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    body, .font-display, .font-headline, .font-title, .font-body, .font-label { font-family: 'Noto Sans Khmer', 'Red Hat Display', 'Commissioner', sans-serif; line-height: 1.55; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 flex flex-col gap-lg px-page-margin pt-lg pb-lg">
+      <!-- Top Header -->
+      <header class="flex items-center justify-between gap-md">
+        <button type="button" aria-label="បិទ" class="w-10 h-10 rounded-full bg-surface-container border border-input-border text-on-surface flex items-center justify-center hover:bg-surface-container-low transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-text">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+        <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">តម្រង និងតម្រៀប</h1>
+        <button type="button" class="font-label text-label-md font-semibold text-accent-text hover:underline px-sm py-xs">
+          <span data-design-text-token="label-md">កំណត់ឡើងវិញ</span>
+        </button>
+      </header>
+
+      <!-- Sort By Section -->
+      <section class="flex flex-col gap-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">តម្រៀបតាម</h2>
+        <div class="flex flex-wrap gap-sm" role="radiogroup" aria-label="តម្រៀបតាម">
+          <button type="button" role="radio" aria-checked="true" class="rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md font-bold">
+            <span data-design-text-token="label-md">ណែនាំ</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">តម្លៃ៖ ទាបទៅខ្ពស់</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">វាយតម្លៃខ្ពស់បំផុត</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">ជិតបំផុត</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Khan / District Section -->
+      <section class="flex flex-col gap-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">ទីតាំង (ភ្នំពេញ)</h2>
+        <div class="flex flex-wrap gap-sm" role="radiogroup" aria-label="ទីតាំង">
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">គ្រប់តំបន់</span>
+          </button>
+          <button type="button" role="radio" aria-checked="true" class="rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md font-bold">
+            <span data-design-text-token="label-md">ដូនពេញ</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">បឹងកេងកង ១</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">ទួលគោក</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">សែនសុខ</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">ជ្រោយចង្វារ</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Price Range Section -->
+      <section class="flex flex-col gap-md">
+        <div class="flex items-center justify-between gap-md">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">ចន្លោះតម្លៃ</h2>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg font-bold text-accent-text tabular-nums">$5 – $35</span>
+        </div>
+        <div class="relative w-full h-6 flex items-center" role="slider" aria-label="ចន្លោះតម្លៃពី $5 ដល់ $35" aria-valuemin="5" aria-valuemax="50" aria-valuenow="35">
+          <div class="w-full h-1.5 rounded-full bg-input-border relative">
+            <div class="absolute left-[8%] right-[30%] top-0 bottom-0 rounded-full bg-primary"></div>
+          </div>
+          <span class="w-5 h-5 rounded-full bg-primary border-2 border-surface-container absolute left-[8%]"></span>
+          <span class="w-5 h-5 rounded-full bg-primary border-2 border-surface-container absolute right-[30%]"></span>
+        </div>
+      </section>
+
+      <!-- Minimum Rating Section -->
+      <section class="flex flex-col gap-sm">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">ការវាយតម្លៃអប្បបរមា</h2>
+        <div class="flex flex-wrap gap-sm" role="radiogroup" aria-label="ការវាយតម្លៃអប្បបរមា">
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">ទាំងអស់</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md tabular-nums hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">4.0 ★</span>
+          </button>
+          <button type="button" role="radio" aria-checked="true" class="rounded-full bg-primary text-on-primary px-md py-sm font-label text-label-md font-bold tabular-nums">
+            <span data-design-text-token="label-md">4.5 ★</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="rounded-full bg-surface-container border border-input-border text-on-surface px-md py-sm font-label text-label-md tabular-nums hover:bg-primary-soft transition-colors duration-state-change">
+            <span data-design-text-token="label-md">4.8 ★</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Bar -->
+    <footer class="sticky bottom-0 z-20 w-full bg-surface-container border-t border-input-border px-page-margin py-md">
+      <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full rounded-full bg-primary text-on-primary py-md px-lg font-label text-label-lg font-bold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">
+        <span data-design-text-token="label-lg">បង្ហាញ ១២ ហាង</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

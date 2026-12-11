@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ពិន្ទុ និងរង្វាន់ — SalonBookingKH</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E295A8',
+        'on-primary': '#1F1F1F',
+        'primary-soft': '#F6D6DE',
+        'on-primary-soft': '#7D2E46',
+        'accent-text': '#7D2E46',
+        'surface': '#FAF5F2',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F0ED',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#6E6A6B',
+        'outline': '#E6E2DF',
+        'input-border': '#EFE7E4',
+        'outline-variant': '#F3DDE1',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#1F502B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'input': '14px',
+        'md': '16px',
+        'card': '18px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    body, .font-display, .font-headline, .font-title, .font-body, .font-label { font-family: 'Noto Sans Khmer', 'Red Hat Display', 'Commissioner', sans-serif; line-height: 1.55; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="flex-1 flex flex-col gap-lg px-page-margin pt-lg pb-xl">
+      <!-- Top Header -->
+      <header class="flex items-center gap-md">
+        <button type="button" aria-label="ត្រឡប់ក្រោយ" class="inline-flex items-center justify-center w-10 h-10 -ml-sm rounded-full text-on-surface hover:bg-primary-soft transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">រង្វាន់របស់ខ្ញុំ</h1>
+      </header>
+
+      <!-- Points Balance Card -->
+      <section aria-label="សមតុល្យពិន្ទុ" class="rounded-lg bg-primary p-lg flex flex-col gap-md">
+        <div class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md font-semibold text-on-primary">ពិន្ទុ SalonBooking</span>
+          <span data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile font-bold text-on-primary tabular-nums">450 ពិន្ទុ</span>
+        </div>
+
+        <div class="flex flex-col gap-xs">
+          <div class="w-full h-2.5 rounded-full bg-primary-soft overflow-hidden" role="progressbar" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100" aria-label="វឌ្ឍនភាពពិន្ទុទៅកាន់ប័ណ្ណ $5">
+            <div class="h-full w-[90%] rounded-full bg-accent-text"></div>
+          </div>
+          <p data-design-text-token="body-md" class="font-body text-body-md font-medium text-on-primary">ខ្វះ ៥០ ពិន្ទុទៀត ដើម្បីដោះសោប័ណ្ណ $5 ឥតគិតថ្លៃ</p>
+        </div>
+      </section>
+
+      <!-- Visit Stamp Card -->
+      <section aria-label="កាតត្រាទស្សនកិច្ច" class="rounded-card bg-surface-container border border-input-border p-lg flex flex-col gap-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">កាតត្រាទស្សនកិច្ច</h2>
+
+        <div class="grid grid-cols-5 gap-sm" aria-label="ប្រមូលបាន ៣ ក្នុងចំណោម ៥ ត្រា">
+          <div class="aspect-square rounded-full bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check</span>
+          </div>
+          <div class="aspect-square rounded-full bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check</span>
+          </div>
+          <div class="aspect-square rounded-full bg-primary text-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">check</span>
+          </div>
+          <div class="aspect-square rounded-full border-2 border-dashed border-input-border bg-surface-container flex items-center justify-center text-on-surface-muted">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">4</span>
+          </div>
+          <div class="aspect-square rounded-full border-2 border-dashed border-input-border bg-surface-container flex items-center justify-center text-on-surface-muted">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">5</span>
+          </div>
+        </div>
+
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">កក់ ២ ដងទៀត ដើម្បីទទួលបានការបញ្ចុះតម្លៃ 25% គ្រប់សេវាកម្ម</p>
+      </section>
+
+      <!-- Redeemable Rewards List -->
+      <section aria-label="រង្វាន់ដែលអាចប្តូរបាន" class="flex flex-col gap-md">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">រង្វាន់ដែលអាចប្តូរបាន</h2>
+
+        <article class="rounded-card bg-surface-container border border-input-border p-md flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs min-w-0">
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">បញ្ចុះតម្លៃ $5 គ្រប់ការកក់</h3>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">500 ពិន្ទុ</span>
+          </div>
+          <button type="button" class="shrink-0 rounded-full bg-primary text-on-primary px-lg py-sm font-label text-label-md font-bold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-text">ប្តូរយក</button>
+        </article>
+
+        <article class="rounded-card bg-surface-container border border-input-border p-md flex items-center justify-between gap-md">
+          <div class="flex flex-col gap-xs min-w-0">
+            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">កក់សក់ និងផ្លុំសក់ឥតគិតថ្លៃ</h3>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">800 ពិន្ទុ</span>
+          </div>
+          <button type="button" disabled class="shrink-0 rounded-full bg-surface-container border border-input-border text-on-surface-muted px-lg py-sm font-label text-label-md font-medium">ជាប់សោ</button>
+        </article>
+      </section>
+    </main>
+  </div>
+
+
+</body></html>

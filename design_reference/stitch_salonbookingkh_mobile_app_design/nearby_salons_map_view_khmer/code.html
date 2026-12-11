@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ហាងក្បែរអ្នក (ផែនទី) — SalonBookingKH</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#E295A8',
+        'on-primary': '#1F1F1F',
+        'primary-soft': '#F6D6DE',
+        'on-primary-soft': '#7D2E46',
+        'accent-text': '#7D2E46',
+        'surface': '#FAF5F2',
+        'surface-container': '#FFFFFF',
+        'surface-container-low': '#F5F0ED',
+        'on-surface': '#1F1F1F',
+        'on-surface-muted': '#6E6A6B',
+        'outline': '#E6E2DF',
+        'input-border': '#EFE7E4',
+        'outline-variant': '#F3DDE1',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#1F502B',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'input': '14px',
+        'md': '16px',
+        'card': '18px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Reddit Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@600;700&amp;family=Commissioner:wght@400;500;600;700&amp;family=Reddit+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    body, .font-display, .font-headline, .font-title, .font-body, .font-label { font-family: 'Noto Sans Khmer', 'Red Hat Display', 'Commissioner', sans-serif; line-height: 1.55; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="relative min-h-[884px] w-full max-w-md mx-auto bg-surface flex flex-col justify-between overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Interactive Map Area -->
+    <div aria-label="ផែនទីហាងនៅភ្នំពេញ" class="absolute inset-0 bg-surface">
+      <svg viewBox="0 0 390 852" class="w-full h-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <!-- Warm Cream Base -->
+        <rect width="390" height="852" fill="#FAF5F2"></rect>
+        <!-- Tonle Sap / Mekong River Edge -->
+        <path d="M320 0 C310 180, 345 360, 332 540 C322 680, 355 780, 365 852 L390 852 L390 0 Z" fill="#F3DDE1" opacity="0.55"></path>
+        <!-- City Blocks -->
+        <rect x="28" y="130" width="90" height="72" rx="10" fill="#F5F0ED"></rect>
+        <rect x="136" y="130" width="110" height="72" rx="10" fill="#F5F0ED"></rect>
+        <rect x="28" y="224" width="90" height="108" rx="10" fill="#F5F0ED"></rect>
+        <rect x="136" y="224" width="110" height="108" rx="10" fill="#F5F0ED"></rect>
+        <rect x="28" y="354" width="90" height="96" rx="10" fill="#F5F0ED"></rect>
+        <rect x="136" y="354" width="110" height="96" rx="10" fill="#F5F0ED"></rect>
+        <rect x="28" y="474" width="90" height="110" rx="10" fill="#F5F0ED"></rect>
+        <rect x="136" y="474" width="110" height="110" rx="10" fill="#F5F0ED"></rect>
+        <!-- Main Boulevards -->
+        <line x1="0" y1="213" x2="330" y2="213" stroke="#EFE7E4" stroke-width="6"></line>
+        <line x1="0" y1="343" x2="328" y2="343" stroke="#EFE7E4" stroke-width="8"></line>
+        <line x1="0" y1="462" x2="334" y2="462" stroke="#EFE7E4" stroke-width="6"></line>
+        <line x1="127" y1="80" x2="127" y2="700" stroke="#EFE7E4" stroke-width="8"></line>
+        <line x1="256" y1="80" x2="256" y2="700" stroke="#EFE7E4" stroke-width="6"></line>
+        <!-- Subtle District & Street Labels -->
+        <text x="148" y="182" fill="#6E6A6B" font-size="11" font-family="Noto Sans Khmer, Commissioner, sans-serif" font-weight="500">ដូនពេញ</text>
+        <text x="148" y="337" fill="#6E6A6B" font-size="10" font-family="Noto Sans Khmer, Commissioner, sans-serif">ផ្លូវ ៥១ (ប៉ាស្ទ័រ)</text>
+        <text x="150" y="520" fill="#6E6A6B" font-size="11" font-family="Noto Sans Khmer, Commissioner, sans-serif" font-weight="500">បឹងកេងកង ១</text>
+      </svg>
+
+      <!-- Map Price Pins -->
+      <button type="button" data-salon="Kanika Beauty" data-meta="ផ្លូវ ៥១, ដូនពេញ · ចម្ងាយ 0.6 គ.ម · 4.8 ★" data-price="ចាប់ពី $8" aria-pressed="true" style="top: 30%; left: 42%;" class="map-pin absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-text text-surface-container px-md py-sm font-label text-label-md font-bold scale-110 border-2 border-surface-container transition-transform duration-state-change tabular-nums">$8</button>
+
+      <button type="button" data-salon="Souchan Hair &amp; Spa" data-meta="ផ្លូវ ២៨២, បឹងកេងកង ១ · ចម្ងាយ 1.2 គ.ម · 4.6 ★" data-price="ចាប់ពី $10" aria-pressed="false" style="top: 52%; left: 56%;" class="map-pin absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary text-on-primary px-md py-xs font-label text-label-md font-bold border-2 border-surface-container transition-transform duration-state-change tabular-nums">$10</button>
+
+      <button type="button" data-salon="Jasmine Nails" data-meta="ទួលគោក · ចម្ងាយ 2.1 គ.ម · 4.7 ★" data-price="ចាប់ពី $12" aria-pressed="false" style="top: 24%; left: 22%;" class="map-pin absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary text-on-primary px-md py-xs font-label text-label-md font-bold border-2 border-surface-container transition-transform duration-state-change tabular-nums">$12</button>
+
+      <button type="button" data-salon="Mekong Glow Studio" data-meta="មាត់ទន្លេ · ចម្ងាយ 1.4 គ.ម · 4.9 ★" data-price="ចាប់ពី $15" aria-pressed="false" style="top: 44%; left: 76%;" class="map-pin absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary text-on-primary px-md py-xs font-label text-label-md font-bold border-2 border-surface-container transition-transform duration-state-change tabular-nums">$15</button>
+    </div>
+
+    <!-- Top Floating Search Bar -->
+    <header class="relative z-20 px-page-margin pt-lg">
+      <div class="flex items-center gap-sm rounded-full bg-surface-container border border-input-border px-sm py-xs">
+        <button type="button" aria-label="ត្រឡប់ក្រោយ" class="w-10 h-10 shrink-0 rounded-full text-on-surface flex items-center justify-center hover:bg-primary-soft transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-text">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <input type="search" aria-label="ស្វែងរកនៅភ្នំពេញ" placeholder="ស្វែងរកនៅភ្នំពេញ..." class="flex-1 min-w-0 bg-transparent border-0 px-xs py-sm font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:outline-none focus:ring-0">
+        <button type="button" aria-label="តម្រងហាង" class="w-10 h-10 shrink-0 rounded-full bg-primary text-on-primary flex items-center justify-center hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-text">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating Bottom Salon Preview Card -->
+    <footer class="relative z-20 px-page-margin pb-lg">
+      <article class="rounded-lg bg-surface-container border border-input-border p-md flex items-center gap-md">
+        <div class="w-20 h-20 shrink-0 rounded-md bg-primary-soft text-on-primary-soft flex items-center justify-center">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">storefront</span>
+        </div>
+        <div class="flex-1 min-w-0 flex flex-col gap-xs">
+          <h1 id="preview-name" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Kanika Beauty</h1>
+          <p id="preview-meta" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted tabular-nums">ផ្លូវ ៥១, ដូនពេញ · ចម្ងាយ 0.6 គ.ម · 4.8 ★</p>
+          <div class="flex items-center justify-between gap-sm pt-xs">
+            <span id="preview-price" data-design-text-token="label-md" class="font-label text-label-md font-bold text-accent-text tabular-nums">ចាប់ពី $8</span>
+            <button type="button" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 rounded-full bg-primary text-on-primary px-lg py-xs font-label text-label-md font-bold hover:opacity-90 transition-opacity duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-text">
+              <span data-design-text-token="label-md">កក់ឥឡូវ</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    </footer>
+  </div>
+
+  <script>
+    var pins = document.querySelectorAll('.map-pin');
+    var previewName = document.getElementById('preview-name');
+    var previewMeta = document.getElementById('preview-meta');
+    var previewPrice = document.getElementById('preview-price');
+
+    pins.forEach(function (pin) {
+      pin.addEventListener('click', function () {
+        pins.forEach(function (item) {
+          var active = item === pin;
+          item.setAttribute('aria-pressed', active ? 'true' : 'false');
+          item.className = active
+            ? 'map-pin absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-text text-surface-container px-md py-sm font-label text-label-md font-bold scale-110 border-2 border-surface-container transition-transform duration-state-change tabular-nums'
+            : 'map-pin absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary text-on-primary px-md py-xs font-label text-label-md font-bold border-2 border-surface-container transition-transform duration-state-change tabular-nums';
+        });
+        if (previewName) previewName.textContent = pin.getAttribute('data-salon');
+        if (previewMeta) previewMeta.textContent = pin.getAttribute('data-meta');
+        if (previewPrice) previewPrice.textContent = pin.getAttribute('data-price');
+      });
+    });
+  </script>
+
+
+</body></html>
