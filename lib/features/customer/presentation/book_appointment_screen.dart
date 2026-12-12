@@ -23,7 +23,7 @@ class BookAppointmentScreen extends ConsumerStatefulWidget {
 class _BookAppointmentScreenState extends ConsumerState<BookAppointmentScreen> {
   String? _selectedServiceId;
   String? _selectedStaffId;
-  int _selectedDayOffset = 1;
+  late DateTime _selectedDate;
   String _selectedTime = '10:30';
   final _notesCtrl = TextEditingController();
 
@@ -37,9 +37,53 @@ class _BookAppointmentScreenState extends ConsumerState<BookAppointmentScreen> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    final tomorrow = DateTime.now().add(const Duration(days: 1));
+    _selectedDate = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
+  }
+
+  @override
   void dispose() {
     _notesCtrl.dispose();
     super.dispose();
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
+
+  Future<void> _pickCustomDate() async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate.isBefore(today) ? today : _selectedDate,
+      firstDate: today,
+      lastDate: today.add(const Duration(days: 90)),
+      helpText: 'ជ្រើសរើសថ្ងៃណាត់',
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _selectedDate = DateTime(picked.year, picked.month, picked.day);
+    });
+  }
+
+  Future<void> _pickCustomTime() async {
+    final parts = _selectedTime.split(':');
+    final initial = TimeOfDay(
+      hour: int.tryParse(parts.firstOrNull ?? '') ?? 10,
+      minute: int.tryParse(parts.elementAtOrNull(1) ?? '') ?? 30,
+    );
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: initial,
+      helpText: 'ជ្រើសរើសម៉ោងណាត់',
+    );
+    if (picked == null || !mounted) return;
+    setState(() {
+      _selectedTime =
+          '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}';
+    });
   }
 
   @override
@@ -146,43 +190,106 @@ class _BookAppointmentScreenState extends ConsumerState<BookAppointmentScreen> {
             ),
           ],
           const SizedBox(height: 18),
-          Text('ជ្រើសរើសថ្ងៃណាត់', style: AppTypography.titleMedium),
-          const SizedBox(height: 10),
           Row(
-            children: List.generate(4, (i) {
-              final offset = i;
-              final date = DateTime.now().add(Duration(days: offset));
-              final label = offset == 0
-                  ? 'ថ្ងៃនេះ'
-                  : offset == 1
-                      ? 'ថ្ងៃស្អែក'
-                      : '${date.day}/${date.month}';
-              final selected = _selectedDayOffset == offset;
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(right: i < 3 ? 8 : 0),
-                  child: ChoiceChip(
-                    label: Text(label),
-                    selected: selected,
-                    onSelected: (_) => setState(() => _selectedDayOffset = offset),
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('ជ្រើសរើសថ្ងៃណាត់', style: AppTypography.titleMedium),
+              TextButton.icon(
+                onPressed: _pickCustomDate,
+                icon: const Icon(
+                  Icons.calendar_month_outlined,
+                  size: 18,
+                  color: AppColors.accentText,
+                ),
+                label: Text(
+                  'កំណត់ថ្ងៃ',
+                  style: AppTypography.labelMedium.copyWith(
+                    color: AppColors.accentText,
                   ),
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Builder(
+            builder: (context) {
+              final now = DateTime.now();
+              final today = DateTime(now.year, now.month, now.day);
+              final quickDates = List.generate(
+                4,
+                (i) => today.add(Duration(days: i)),
               );
-            }),
+              final isCustomDate =
+                  !quickDates.any((d) => _isSameDay(d, _selectedDate));
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ...List.generate(quickDates.length, (i) {
+                    final date = quickDates[i];
+                    final label = i == 0
+                        ? 'ថ្ងៃនេះ'
+                        : i == 1
+                            ? 'ថ្ងៃស្អែក'
+                            : '${date.day}/${date.month}';
+                    return ChoiceChip(
+                      label: Text(label),
+                      selected: _isSameDay(date, _selectedDate),
+                      onSelected: (_) => setState(() => _selectedDate = date),
+                    );
+                  }),
+                  if (isCustomDate)
+                    ChoiceChip(
+                      label: Text(
+                        '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+                      ),
+                      selected: true,
+                      onSelected: (_) => _pickCustomDate(),
+                    ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 18),
-          Text('ជ្រើសរើសម៉ោង', style: AppTypography.titleMedium),
-          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('ជ្រើសរើសម៉ោង', style: AppTypography.titleMedium),
+              TextButton.icon(
+                onPressed: _pickCustomTime,
+                icon: const Icon(
+                  Icons.access_time_rounded,
+                  size: 18,
+                  color: AppColors.accentText,
+                ),
+                label: Text(
+                  'កំណត់ម៉ោង',
+                  style: AppTypography.labelMedium.copyWith(
+                    color: AppColors.accentText,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: _timeSlots.map((slot) {
-              return ChoiceChip(
-                label: Text(slot),
-                selected: _selectedTime == slot,
-                onSelected: (_) => setState(() => _selectedTime = slot),
-              );
-            }).toList(),
+            children: [
+              ..._timeSlots.map((slot) {
+                return ChoiceChip(
+                  label: Text(slot),
+                  selected: _selectedTime == slot,
+                  onSelected: (_) => setState(() => _selectedTime = slot),
+                );
+              }),
+              if (!_timeSlots.contains(_selectedTime))
+                ChoiceChip(
+                  label: Text(_selectedTime),
+                  selected: true,
+                  onSelected: (_) => _pickCustomTime(),
+                ),
+            ],
           ),
           const SizedBox(height: 18),
           AppTextField(
@@ -228,8 +335,7 @@ class _BookAppointmentScreenState extends ConsumerState<BookAppointmentScreen> {
                       salonId: salon.id,
                       serviceId: selectedService.id,
                       staffId: _selectedStaffId,
-                      date: DateTime.now()
-                          .add(Duration(days: _selectedDayOffset)),
+                      date: _selectedDate,
                       timeSlot: _selectedTime,
                       notes: _notesCtrl.text.trim(),
                     );

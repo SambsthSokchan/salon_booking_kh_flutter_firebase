@@ -1,16 +1,11 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/models/app_user.dart';
-import '../../core/repositories/mock_salon_repository.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
-import 'app_pill_button.dart';
 import 'app_top_bar.dart';
 
-class PlaceholderScreen extends ConsumerWidget {
+class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen({
     super.key,
     required this.title,
@@ -21,7 +16,7 @@ class PlaceholderScreen extends ConsumerWidget {
   final String routePath;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppTopBar(title: title, showBack: context.canPop()),
@@ -54,19 +49,6 @@ class PlaceholderScreen extends ConsumerWidget {
                   color: AppColors.onSurfaceMuted,
                 ),
               ),
-              if (kDebugMode) ...[
-                const SizedBox(height: 24),
-                AppPillButton(
-                  label: 'ប្តូរទៅអតិថិជន (Debug)',
-                  variant: AppPillButtonVariant.soft,
-                  onPressed: () {
-                    ref
-                        .read(appDataProvider.notifier)
-                        .loginAsRole(UserRole.customer);
-                    context.go('/customer/home');
-                  },
-                ),
-              ],
             ],
           ),
         ),

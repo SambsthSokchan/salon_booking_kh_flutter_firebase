@@ -32,38 +32,110 @@ class OwnerDashboardScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(20),
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ផ្ទាំងគ្រប់គ្រងម្ចាស់ហាង',
-                          style: AppTypography.bodySmall),
-                      Text(salon.nameKm, style: AppTypography.headlineMedium),
+                      Text(salon.nameKm, style: AppTypography.headlineLarge),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${salon.district}, ភ្នំពេញ',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.onSurfaceMuted,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () => context.push('/owner/notifications'),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.surfaceContainer,
-                    side: const BorderSide(color: AppColors.outline),
-                  ),
-                  icon: const Icon(Icons.notifications_none_rounded),
-                ),
-                const SizedBox(width: 8),
                 IconButton(
                   onPressed: () => context.push('/owner/messages'),
                   style: IconButton.styleFrom(
                     backgroundColor: AppColors.surfaceContainer,
                     side: const BorderSide(color: AppColors.outline),
                   ),
-                  icon: const Icon(Icons.chat_bubble_outline_rounded),
+                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 19),
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: () => context.push('/owner/notifications'),
+                  style: IconButton.styleFrom(
+                    backgroundColor: AppColors.surfaceContainer,
+                    side: const BorderSide(color: AppColors.outline),
+                  ),
+                  icon: const Icon(Icons.notifications_none_rounded, size: 19),
+                ),
+                const SizedBox(width: 6),
+                Container(
+                  padding: const EdgeInsets.only(left: 10, right: 4),
+                  decoration: BoxDecoration(
+                    color: salon.isOpenNow
+                        ? AppColors.primarySoft
+                        : AppColors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(AppColors.radiusPill),
+                    border: Border.all(
+                      color: salon.isOpenNow
+                          ? AppColors.primarySoft
+                          : AppColors.outline,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        salon.isOpenNow ? 'បើក' : 'បិទ',
+                        style: AppTypography.labelSmall.copyWith(
+                          color: salon.isOpenNow
+                              ? AppColors.onPrimarySoft
+                              : AppColors.onSurfaceMuted,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Transform.scale(
+                        scale: 0.78,
+                        child: Switch(
+                          value: salon.isOpenNow,
+                          activeThumbColor: AppColors.primary,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          onChanged: (v) {
+                            ref
+                                .read(appDataProvider.notifier)
+                                .updateSalonProfile(
+                                  salon.copyWith(isOpenNow: v),
+                                );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            // Revenue & Bookings KPI Row
+            Row(
+              children: [
+                Expanded(
+                  child: _KpiCard(
+                    title: 'ការកក់ថ្ងៃនេះ',
+                    value: '${ownerBookings.length}',
+                    subtitle: '',
+                    onTap: () => context.go('/owner/bookings'),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _KpiCard(
+                    title: 'សំណើរង់ចាំ',
+                    value: '$pendingCount',
+                    subtitle: '',
+                    onTap: () => context.go('/owner/bookings'),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
@@ -77,60 +149,50 @@ class OwnerDashboardScreen extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: _KpiCard(
-                    title: 'ការកក់រង់ចាំ',
-                    value: '$pendingCount',
-                    subtitle: 'សរុប ${ownerBookings.length} ការកក់',
-                    onTap: () => context.go('/owner/bookings'),
+                    title: 'ពិន្ទុវាយតម្លៃ',
+                    value: '${salon.rating.toStringAsFixed(1)} ★',
+                    subtitle: '',
+                    onTap: () => context.push('/owner/reviews'),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-            AppPillButton(
-              label: 'បន្ថែមការកក់ផ្ទាល់ (Walk-in)',
-              icon: Icons.person_add_alt_1_rounded,
-              onPressed: () => context.push('/owner/bookings/walk-in'),
-            ),
-            const SizedBox(height: 18),
-            Text('សកម្មភាពរហ័ស', style: AppTypography.titleMedium),
-            const SizedBox(height: 10),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 2.3,
+            const SizedBox(height: 16),
+            Row(
               children: [
-                _QuickActionTile(
-                  icon: Icons.calendar_view_day_rounded,
-                  label: 'កាលវិភាគជាង',
-                  onTap: () => context.push('/owner/schedule'),
+                Expanded(
+                  child: AppPillButton(
+                    label: '+ បន្ថែមសេវាកម្ម',
+                    onPressed: () => context.push('/owner/services/edit'),
+                  ),
                 ),
-                _QuickActionTile(
-                  icon: Icons.qr_code_2_rounded,
-                  label: 'ដកប្រាក់ KHQR',
-                  onTap: () => context.push('/owner/payout-khqr'),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _QuickActionTile(
+                    icon: Icons.calendar_today_outlined,
+                    label: 'កាលវិភាគបុគ្គលិក',
+                    onTap: () => context.push('/owner/schedule'),
+                  ),
                 ),
-                _QuickActionTile(
-                  icon: Icons.local_offer_outlined,
-                  label: 'បង្កើតប្រូម៉ូសិន',
-                  onTap: () => context.push('/owner/promotions/create'),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Expanded(
+                  child: _QuickActionTile(
+                    icon: Icons.bar_chart_rounded,
+                    label: 'ប្រាក់ចំណូល',
+                    onTap: () => context.push('/owner/analytics'),
+                  ),
                 ),
-                _QuickActionTile(
-                  icon: Icons.people_outline_rounded,
-                  label: 'បញ្ជីអតិថិជន',
-                  onTap: () => context.push('/owner/customers'),
-                ),
-                _QuickActionTile(
-                  icon: Icons.reviews_outlined,
-                  label: 'មតិវាយតម្លៃ',
-                  onTap: () => context.push('/owner/reviews'),
-                ),
-                _QuickActionTile(
-                  icon: Icons.bar_chart_rounded,
-                  label: 'វិភាគចំណូល',
-                  onTap: () => context.push('/owner/analytics'),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _QuickActionTile(
+                    icon: Icons.access_time_rounded,
+                    label: 'ម៉ោងធ្វើការ',
+                    onTap: () => context.push('/owner/settings/hours'),
+                  ),
                 ),
               ],
             ),
@@ -138,7 +200,7 @@ class OwnerDashboardScreen extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('ការកក់ថ្មីៗ', style: AppTypography.titleLarge),
+                Text('សំណើរង់ចាំ', style: AppTypography.titleLarge),
                 TextButton(
                   onPressed: () => context.go('/owner/bookings'),
                   child: Text(
@@ -256,12 +318,12 @@ class _QuickActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppColors.radiusCard),
+      borderRadius: BorderRadius.circular(AppColors.radiusPill),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         decoration: BoxDecoration(
           color: AppColors.surfaceContainer,
-          borderRadius: BorderRadius.circular(AppColors.radiusCard),
+          borderRadius: BorderRadius.circular(AppColors.radiusPill),
           border: Border.all(color: AppColors.outline),
         ),
         child: Row(

@@ -117,7 +117,9 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             ownerSalon.status != SalonApprovalStatus.approved) {
           return '/owner/status';
         }
-        if (loc.startsWith('/owner') && role != UserRole.owner) {
+        if (loc.startsWith('/owner') &&
+            loc != '/owner/register' &&
+            role != UserRole.owner) {
           return role == UserRole.admin ? '/admin/approvals' : '/customer/home';
         }
         if (loc.startsWith('/admin') && role != UserRole.admin) {

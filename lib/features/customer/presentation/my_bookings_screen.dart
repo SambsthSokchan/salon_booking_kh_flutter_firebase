@@ -45,32 +45,31 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
               child: Text('ការកក់របស់ខ្ញុំ', style: AppTypography.headlineLarge),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(color: AppColors.outline),
+                ),
+              ),
               child: Row(
                 children: [
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Text('នាពេលខាងមុខ'),
-                      selected: _tabIndex == 0,
-                      onSelected: (_) => setState(() => _tabIndex = 0),
-                    ),
+                  _BookingTabItem(
+                    label: 'ជិតមកដល់',
+                    selected: _tabIndex == 0,
+                    onTap: () => setState(() => _tabIndex = 0),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Text('បានបញ្ចប់'),
-                      selected: _tabIndex == 1,
-                      onSelected: (_) => setState(() => _tabIndex = 1),
-                    ),
+                  const SizedBox(width: 24),
+                  _BookingTabItem(
+                    label: 'បានបញ្ចប់',
+                    selected: _tabIndex == 1,
+                    onTap: () => setState(() => _tabIndex = 1),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: ChoiceChip(
-                      label: const Text('បានបោះបង់'),
-                      selected: _tabIndex == 2,
-                      onSelected: (_) => setState(() => _tabIndex = 2),
-                    ),
+                  const SizedBox(width: 24),
+                  _BookingTabItem(
+                    label: 'បានបោះបង់',
+                    selected: _tabIndex == 2,
+                    onTap: () => setState(() => _tabIndex = 2),
                   ),
                 ],
               ),
@@ -78,7 +77,11 @@ class _MyBookingsScreenState extends ConsumerState<MyBookingsScreen> {
             const SizedBox(height: 12),
             Expanded(
               child: bookings.isEmpty
-                  ? _EmptyBookingsState(label: l10n.labelNoBookingsYet)
+                  ? _EmptyBookingsState(
+                      label: _tabIndex == 0
+                          ? 'មិនទាន់មាន ការកក់ជិតមកដល់ទេ'
+                          : l10n.labelNoBookingsYet,
+                    )
                   : ListView.separated(
                       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                       itemCount: bookings.length,
@@ -182,7 +185,7 @@ class _EmptyBookingsState extends StatelessWidget {
             Text(label, style: AppTypography.titleLarge),
             const SizedBox(height: 6),
             Text(
-              'ស្វែងរកហាងកាត់សក់ និងកក់សេវាកម្មដំបូងរបស់អ្នកឥឡូវនេះ។',
+              'អ្នកមិនទាន់បានកក់ការណាត់ជួបហាងណាមួយនៅឡើយទេ។ ស្វែងរកហាងកំពូលៗនៅភ្នំពេញ។',
               style: AppTypography.bodyMedium.copyWith(
                 color: AppColors.onSurfaceMuted,
               ),
@@ -190,11 +193,48 @@ class _EmptyBookingsState extends StatelessWidget {
             ),
             const SizedBox(height: 20),
             AppPillButton(
-              label: 'ស្វែងរកហាងកាត់សក់',
+              label: 'ស្វែងរកហាង',
               expanded: false,
               onPressed: () => context.go('/customer/explore'),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BookingTabItem extends StatelessWidget {
+  const _BookingTabItem({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: selected ? AppColors.onSurface : Colors.transparent,
+              width: 2.2,
+            ),
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTypography.labelLarge.copyWith(
+            color: selected ? AppColors.onSurface : AppColors.onSurfaceMuted,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+          ),
         ),
       ),
     );

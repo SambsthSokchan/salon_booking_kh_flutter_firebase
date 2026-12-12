@@ -18,14 +18,25 @@ class RequestSalonScreen extends ConsumerStatefulWidget {
 
 class _RequestSalonScreenState extends ConsumerState<RequestSalonScreen> {
   final _nameCtrl = TextEditingController();
-  final _districtCtrl = TextEditingController();
-  final _phoneCtrl = TextEditingController();
+  final _contactCtrl = TextEditingController();
+  final _reasonCtrl = TextEditingController();
+  String _selectedDistrict = 'បឹងកេងកង ១, ភ្នំពេញ';
+
+  static const _districtOptions = [
+    'បឹងកេងកង ១, ភ្នំពេញ',
+    'ដូនពេញ, ភ្នំពេញ',
+    'ចំការមន, ភ្នំពេញ',
+    'ទួលគោក, ភ្នំពេញ',
+    'សែនសុខ, ភ្នំពេញ',
+    'ជ្រោយចង្វារ, ភ្នំពេញ',
+    'ផ្សេងៗ',
+  ];
 
   @override
   void dispose() {
     _nameCtrl.dispose();
-    _districtCtrl.dispose();
-    _phoneCtrl.dispose();
+    _contactCtrl.dispose();
+    _reasonCtrl.dispose();
     super.dispose();
   }
 
@@ -33,31 +44,94 @@ class _RequestSalonScreenState extends ConsumerState<RequestSalonScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const AppTopBar(title: 'ស្នើសុំបន្ថែមហាងថ្មី'),
+      appBar: const AppTopBar(title: 'ស្នើសុំបន្ថែមហាង'),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
-          Text(
-            'ស្គាល់ហាងកាត់សក់ ឬស្ប៉ាល្អៗដែលមិនទាន់មាននៅលើ SalonBookingKH មែនទេ?',
-            style: AppTypography.bodyMedium,
+          Center(
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: AppColors.primarySoft,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.storefront_outlined,
+                color: AppColors.onPrimarySoft,
+                size: 28,
+              ),
+            ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
+          Text(
+            'មិនឃើញហាងដែលអ្នកចូលចិត្តមែនទេ?',
+            textAlign: TextAlign.center,
+            style: AppTypography.titleLarge,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'ប្រាប់ព័ត៌មានលម្អិតមកយើង ហើយយើងនឹង\nអញ្ជើញពួកគេឱ្យចូលរួមជាមួយ SalonBooking។',
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.onSurfaceMuted,
+            ),
+          ),
+          const SizedBox(height: 22),
           AppTextField(
             controller: _nameCtrl,
             label: 'ឈ្មោះហាង',
-            hintText: 'ឧ. Rose Beauty Studio',
+            hintText: 'ឧ. ហាងកែសម្ផស្ស លីលី',
           ),
-          const SizedBox(height: 14),
-          AppTextField(
-            controller: _districtCtrl,
-            label: 'ខណ្ឌ / ទីតាំង',
-            hintText: 'ឧ. បឹងកេងកង ១ ភ្នំពេញ',
+          const SizedBox(height: 16),
+          Text('ខណ្ឌ / សង្កាត់', style: AppTypography.labelMedium),
+          const SizedBox(height: 6),
+          DropdownButtonFormField<String>(
+            initialValue: _selectedDistrict,
+            icon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: AppColors.onSurfaceMuted,
+            ),
+            decoration: InputDecoration(
+              filled: true,
+              fillColor: AppColors.surfaceContainer,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 14,
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppColors.radiusInput),
+                borderSide: const BorderSide(color: AppColors.inputBorder),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(AppColors.radiusInput),
+                borderSide: const BorderSide(color: AppColors.primary),
+              ),
+            ),
+            items: _districtOptions
+                .map(
+                  (d) => DropdownMenuItem<String>(
+                    value: d,
+                    child: Text(d, style: AppTypography.bodyMedium),
+                  ),
+                )
+                .toList(),
+            onChanged: (v) {
+              if (v != null) setState(() => _selectedDistrict = v);
+            },
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           AppTextField(
-            controller: _phoneCtrl,
-            label: 'លេខទូរស័ព្ទហាង (ប្រសិនបើមាន)',
-            keyboardType: TextInputType.phone,
+            controller: _contactCtrl,
+            label: 'លេខទូរស័ព្ទ ឬទំព័រ Facebook ហាង (ស្រេចចិត្ត)',
+            hintText: 'ឧ. 012 345 678 ឬ fb.com/lilysalon',
+          ),
+          const SizedBox(height: 16),
+          AppTextField(
+            controller: _reasonCtrl,
+            label: 'ហេតុអ្វីបានជាអ្នកណែនាំហាងនេះ? (ស្រេចចិត្ត)',
+            hintText: 'ឧ. ធ្វើក្រចកស្អាត និងបុគ្គលិករួសរាយ',
+            maxLines: 3,
           ),
         ],
       ),
@@ -72,11 +146,20 @@ class _RequestSalonScreenState extends ConsumerState<RequestSalonScreen> {
           child: AppPillButton(
             label: 'ផ្ញើសំណើ',
             onPressed: () {
+              final name = _nameCtrl.text.trim();
+              if (name.isEmpty) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('សូមបញ្ចូលឈ្មោះហាង')),
+                );
+                return;
+              }
               ref.read(appDataProvider.notifier).submitSalonRequest(
-                    '${_nameCtrl.text.trim()} - ${_districtCtrl.text.trim()}',
+                    '$name - $_selectedDistrict',
                   );
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('សូមអរគុណ! យើងបានទទួលសំណើរបស់អ្នក។')),
+                const SnackBar(
+                  content: Text('សូមអរគុណ! យើងបានទទួលសំណើរបស់អ្នក។'),
+                ),
               );
               context.pop();
             },

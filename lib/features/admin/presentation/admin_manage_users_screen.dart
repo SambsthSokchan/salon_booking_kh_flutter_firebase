@@ -18,12 +18,36 @@ class AdminManageUsersScreen extends ConsumerStatefulWidget {
 class _AdminManageUsersScreenState
     extends ConsumerState<AdminManageUsersScreen> {
   UserRole? _roleFilter;
+  String _query = '';
+
+  String _initials(String name) {
+    final parts =
+        name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (parts.isEmpty) return 'U';
+    if (parts.length == 1) {
+      return parts.first.characters.take(2).toString().toUpperCase();
+    }
+    return '${parts.first.characters.first}${parts.last.characters.first}'
+        .toUpperCase();
+  }
+
+  String _roleLabel(UserRole role) {
+    return switch (role) {
+      UserRole.customer => 'អតិថិជន',
+      UserRole.owner => 'ម្ចាស់ហាង',
+      UserRole.admin => 'Admin',
+    };
+  }
 
   @override
-  Widget build(BuildContext context, ) {
+  Widget build(BuildContext context) {
+    final q = _query.trim().toLowerCase();
     final users = ref.watch(appDataProvider).users.where((u) {
       if (_roleFilter != null && u.role != _roleFilter) return false;
-      return true;
+      if (q.isEmpty) return true;
+      return u.name.toLowerCase().contains(q) ||
+          u.phone.toLowerCase().contains(q) ||
+          u.email.toLowerCase().contains(q);
     }).toList();
 
     return Scaffold(
@@ -34,42 +58,78 @@ class _AdminManageUsersScreenState
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
-              child: Text('គ្រប់គ្រងអ្នកប្រើប្រាស់',
-                  style: AppTypography.headlineLarge),
-            ),
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: ChoiceChip(
-                      label: const Text('ទាំងអស់'),
-                      selected: _roleFilter == null,
-                      onSelected: (_) => setState(() => _roleFilter = null),
+                  Text('អ្នកប្រើប្រាស់', style: AppTypography.headlineLarge),
+                  const SizedBox(height: 2),
+                  Text(
+                    'គ្រប់គ្រងអតិថិជន និងម្ចាស់ហាង',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.onSurfaceMuted,
                     ),
                   ),
-                  ...[
-                    (UserRole.customer, 'អតិថិជន'),
-                    (UserRole.owner, 'ម្ចាស់ហាង'),
-                    (UserRole.admin, 'Admin'),
-                  ].map(
-                    (item) => Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text(item.$2),
-                        selected: _roleFilter == item.$1,
-                        onSelected: (_) =>
-                            setState(() => _roleFilter = item.$1),
+                  const SizedBox(height: 12),
+                  TextField(
+                    onChanged: (v) => setState(() => _query = v),
+                    decoration: InputDecoration(
+                      hintText: 'ស្វែងរកតាមឈ្មោះ ឬលេខទូរស័ព្ទ...',
+                      hintStyle: AppTypography.bodyMedium.copyWith(
+                        color: AppColors.onSurfaceMuted,
                       ),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: AppColors.onSurfaceMuted,
+                        size: 20,
+                      ),
+                      filled: true,
+                      fillColor: AppColors.surfaceContainer,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppColors.radiusPill),
+                        borderSide: const BorderSide(color: AppColors.outline),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppColors.radiusPill),
+                        borderSide: const BorderSide(color: AppColors.primary),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        _UserFilterPill(
+                          label: 'ទាំងអស់',
+                          selected: _roleFilter == null,
+                          onTap: () => setState(() => _roleFilter = null),
+                        ),
+                        const SizedBox(width: 8),
+                        _UserFilterPill(
+                          label: 'អតិថិជន',
+                          selected: _roleFilter == UserRole.customer,
+                          onTap: () =>
+                              setState(() => _roleFilter = UserRole.customer),
+                        ),
+                        const SizedBox(width: 8),
+                        _UserFilterPill(
+                          label: 'ម្ចាស់ហាង',
+                          selected: _roleFilter == UserRole.owner,
+                          onTap: () =>
+                              setState(() => _roleFilter = UserRole.owner),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
             Expanded(
               child: ListView.separated(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -77,42 +137,76 @@ class _AdminManageUsersScreenState
                 separatorBuilder: (_, _) => const SizedBox(height: 10),
                 itemBuilder: (context, i) {
                   final u = users[i];
-                  return Container(
-                    decoration: BoxDecoration(
-                      color: AppColors.surfaceContainer,
-                      borderRadius:
-                          BorderRadius.circular(AppColors.radiusCard),
-                      border: Border.all(color: AppColors.outline),
+                  final isOwner = u.role == UserRole.owner;
+                  return Material(
+                    color: AppColors.surfaceContainer,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(AppColors.radiusCard),
+                      side: const BorderSide(color: AppColors.outline),
                     ),
-                    child: ListTile(
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
                       onTap: () => context.push('/admin/users/${u.id}'),
-                      leading: const CircleAvatar(
-                        backgroundColor: AppColors.primarySoft,
-                        child: Icon(Icons.person_rounded,
-                            color: AppColors.onPrimarySoft),
-                      ),
-                      title: Text(u.name, style: AppTypography.titleMedium),
-                      subtitle: Text('${u.phone} • ${u.role.name}',
-                          style: AppTypography.bodySmall),
-                      trailing: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: u.isActive
-                              ? AppColors.successSoft
-                              : AppColors.errorSoft,
-                          borderRadius:
-                              BorderRadius.circular(AppColors.radiusPill),
-                        ),
-                        child: Text(
-                          u.isActive ? 'សកម្ម' : 'បានបិទ',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: u.isActive
-                                ? AppColors.success
-                                : AppColors.error,
-                          ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 22,
+                              backgroundColor: AppColors.primarySoft,
+                              child: Text(
+                                _initials(u.name),
+                                style: AppTypography.labelMedium.copyWith(
+                                  color: AppColors.onPrimarySoft,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(u.name, style: AppTypography.titleMedium),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    u.phone.isNotEmpty ? u.phone : u.email,
+                                    style: AppTypography.bodySmall.copyWith(
+                                      color: AppColors.onSurfaceMuted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isOwner
+                                    ? AppColors.primarySoft
+                                    : AppColors.surfaceContainer,
+                                borderRadius: BorderRadius.circular(
+                                  AppColors.radiusPill,
+                                ),
+                                border: Border.all(
+                                  color: isOwner
+                                      ? AppColors.primarySoft
+                                      : AppColors.outline,
+                                ),
+                              ),
+                              child: Text(
+                                _roleLabel(u.role),
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: isOwner
+                                      ? AppColors.onPrimarySoft
+                                      : AppColors.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -121,6 +215,45 @@ class _AdminManageUsersScreenState
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UserFilterPill extends StatelessWidget {
+  const _UserFilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AppColors.primarySoft : AppColors.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppColors.radiusPill),
+        side: BorderSide(
+          color: selected ? AppColors.primarySoft : AppColors.outline,
+        ),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppColors.radiusPill),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+          child: Text(
+            label,
+            style: AppTypography.labelMedium.copyWith(
+              color: selected ? AppColors.onPrimarySoft : AppColors.onSurface,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
         ),
       ),
     );

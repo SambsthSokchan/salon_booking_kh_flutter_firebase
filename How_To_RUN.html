@@ -1,0 +1,54 @@
+Analyzed How_To_RUN.html
+
+### 1. Install Flutter Dependencies
+From `d:\SalonBookingKH`:
+```powershell
+flutter pub get
+```
+
+### 2. Run with Mock Data (Default)
+[`AppConfig.useMockData`](file:///d:/SalonBookingKH/lib/core/config/app_config.dart#L4-L8) defaults to `true`, so you
+can run immediately with in-memory data:
+```powershell
+flutter run -d chrome
+```
+*(Run `flutter devices` to see other available targets like `windows` or an Android emulator.)*
+
+### 3. Run with Live Firebase
+Web is already configured in
+[`DefaultFirebaseOptions.web`](file:///d:/SalonBookingKH/lib/firebase_options.dart#L28-L36), so you can run on Chrome
+against your `salonbookingkh` Firebase project with:
+```powershell
+flutter run -d chrome --dart-define=USE_MOCK=false
+```
+*(Note: `android` and `ios` in [lib/firebase_options.dart](file:///d:/SalonBookingKH/lib/firebase_options.dart#L38-L53)
+still have placeholder keys—run `flutterfire configure` before using `USE_MOCK=false` on mobile.)*
+
+### 4. Run Firebase Functions Backend (Optional)
+From [functions/](file:///d:/SalonBookingKH/functions/package.json) (requires Node 20 and Firebase CLI):
+```powershell
+cd functions
+npm install
+npm run serve
+```
+
+If you'd like me to write this guide into your empty [How_To_RUN.html](file:///d:/SalonBookingKH/How_To_RUN.html) file,
+just let me know!
+
+How to log in as **Admin** depends on which mode you're running:
+
+### 1. Mock Mode (`flutter run -d chrome`)
+Use the seeded admin account from
+[mock_salon_repository.dart](file:///d:/SalonBookingKH/lib/core/repositories/mock_salon_repository.dart#L890-L896):
+- **Email:** `admin@salonbookingkh.com` *(or Phone: `077 555 001`)*
+- **Password:** any non-empty password (e.g. `12345678`)
+
+### 2. Live Firebase Mode (`--dart-define=USE_MOCK=false`)
+1. Register an account in the app (or add one in **Firebase Console → Authentication → Users**).
+2. Open **Firebase Console → Firestore Database → Data → `users` → `{uid}`**.
+3. Change `role` from `"customer"` to **`"admin"`** and click **Update**.
+4. Log in with that email/phone and password in the app—GoRouter will route you to `/admin/approvals`.
+
+*(Note: for admin-level Firestore permissions across other users' collections,
+[firestore.rules](file:///d:/SalonBookingKH/firestore.rules#L8-L10) also checks the Firebase Auth custom claim
+`request.auth.token.role == 'admin'`.)*

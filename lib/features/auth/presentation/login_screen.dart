@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,12 +19,8 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  final _identifierCtrl = TextEditingController(
-    text: AppConfig.useMockData ? '012 889 456' : '',
-  );
-  final _passCtrl = TextEditingController(
-    text: AppConfig.useMockData ? '••••••••' : '',
-  );
+  final _identifierCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
   bool _obscure = true;
   bool _rememberMe = true;
   bool _isLoading = false;
@@ -46,11 +41,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       case UserRole.admin:
         context.go('/admin/approvals');
     }
-  }
-
-  void _signInAs(UserRole role) {
-    ref.read(appDataProvider.notifier).loginAsRole(role);
-    _navigateForRole(role);
   }
 
   Future<void> _submitLogin() async {
@@ -184,56 +174,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 isLoading: _isLoading,
                 onPressed: _isLoading ? null : _submitLogin,
               ),
-              if (kDebugMode && AppConfig.useMockData) ...[
-                const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceContainer,
-                    borderRadius: BorderRadius.circular(AppColors.radiusCard),
-                    border: Border.all(color: AppColors.outlineVariant),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'ប្តូរតួនាទីសាកល្បង (Debug)',
-                        style: AppTypography.labelMedium.copyWith(
-                          color: AppColors.accentText,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: AppPillButton(
-                              label: 'អតិថិជន',
-                              variant: AppPillButtonVariant.soft,
-                              onPressed: () => _signInAs(UserRole.customer),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: AppPillButton(
-                              label: 'ម្ចាស់ហាង',
-                              variant: AppPillButtonVariant.outlined,
-                              onPressed: () => _signInAs(UserRole.owner),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: AppPillButton(
-                              label: 'Admin',
-                              variant: AppPillButtonVariant.outlined,
-                              onPressed: () => _signInAs(UserRole.admin),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               const SizedBox(height: 28),
               Center(
                 child: Wrap(

@@ -221,24 +221,15 @@ class CustomerHomeScreen extends ConsumerWidget {
               ),
             ),
             SliverToBoxAdapter(
-              child: SizedBox(
-                height: 48,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  itemCount: kServiceCategories.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final cat = kServiceCategories[index];
-                    final selected = filter.category == cat;
-                    return ChoiceChip(
-                      label: Text(cat),
-                      selected: selected,
-                      onSelected: (_) {
-                        ref.read(salonFilterProvider.notifier).state =
-                            filter.copyWith(category: cat);
-                      },
-                    );
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: _CategoryIconGrid(
+                  selectedCategory: filter.category,
+                  onSelect: (category) {
+                    final next =
+                        filter.category == category ? 'ទាំងអស់' : category;
+                    ref.read(salonFilterProvider.notifier).state =
+                        filter.copyWith(category: next);
                   },
                 ),
               ),
@@ -290,6 +281,136 @@ class CustomerHomeScreen extends ConsumerWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CategoryShortcut {
+  const _CategoryShortcut({
+    required this.label,
+    required this.filterCategory,
+    required this.icon,
+  });
+
+  final String label;
+  final String filterCategory;
+  final IconData icon;
+}
+
+class _CategoryIconGrid extends StatelessWidget {
+  const _CategoryIconGrid({
+    required this.selectedCategory,
+    required this.onSelect,
+  });
+
+  final String selectedCategory;
+  final ValueChanged<String> onSelect;
+
+  static const _items = [
+    _CategoryShortcut(
+      label: 'កាត់សក់',
+      filterCategory: 'កាត់សក់',
+      icon: Icons.content_cut_rounded,
+    ),
+    _CategoryShortcut(
+      label: 'លាបពណ៌',
+      filterCategory: 'លាបពណ៌សក់',
+      icon: Icons.palette_outlined,
+    ),
+    _CategoryShortcut(
+      label: 'តរោមភ្នែក',
+      filterCategory: 'តរោមភ្នែក',
+      icon: Icons.visibility_outlined,
+    ),
+    _CategoryShortcut(
+      label: 'ធ្វើក្រចក',
+      filterCategory: 'ធ្វើក្រចក',
+      icon: Icons.back_hand_outlined,
+    ),
+    _CategoryShortcut(
+      label: 'ឡាស៊ែរ',
+      filterCategory: 'ថែរក្សាមុខ',
+      icon: Icons.auto_awesome_outlined,
+    ),
+    _CategoryShortcut(
+      label: 'ស្ប៉ា',
+      filterCategory: 'ស្ប៉ា និងម៉ាស្សា',
+      icon: Icons.spa_outlined,
+    ),
+    _CategoryShortcut(
+      label: 'ផាត់មុខ',
+      filterCategory: 'តុបតែងមុខ',
+      icon: Icons.face_retouching_natural_outlined,
+    ),
+    _CategoryShortcut(
+      label: 'មូរសក់',
+      filterCategory: 'កាត់សក់',
+      icon: Icons.air_rounded,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        _buildRow(_items.sublist(0, 4)),
+        const SizedBox(height: 14),
+        _buildRow(_items.sublist(4, 8)),
+      ],
+    );
+  }
+
+  Widget _buildRow(List<_CategoryShortcut> rowItems) {
+    return Row(
+      children: rowItems.map((item) {
+        final selected = selectedCategory == item.filterCategory &&
+            selectedCategory != 'ទាំងអស់';
+        return Expanded(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppColors.radiusDefault),
+            onTap: () => onSelect(item.filterCategory),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? AppColors.primary
+                          : AppColors.primarySoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      item.icon,
+                      size: 24,
+                      color: selected
+                          ? AppColors.onPrimary
+                          : AppColors.onPrimarySoft,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    item.label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.labelSmall.copyWith(
+                      color: selected
+                          ? AppColors.accentText
+                          : AppColors.onSurface,
+                      fontWeight:
+                          selected ? FontWeight.w700 : FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

@@ -8,6 +8,7 @@ class SalonService {
     required this.priceUsd,
     required this.durationMinutes,
     this.descriptionKm = '',
+    this.imageUrl = '',
     this.isActive = true,
   });
 
@@ -19,6 +20,7 @@ class SalonService {
   final double priceUsd;
   final int durationMinutes;
   final String descriptionKm;
+  final String imageUrl;
   final bool isActive;
 
   SalonService copyWith({
@@ -28,6 +30,7 @@ class SalonService {
     double? priceUsd,
     int? durationMinutes,
     String? descriptionKm,
+    String? imageUrl,
     bool? isActive,
   }) {
     return SalonService(
@@ -39,6 +42,7 @@ class SalonService {
       priceUsd: priceUsd ?? this.priceUsd,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       descriptionKm: descriptionKm ?? this.descriptionKm,
+      imageUrl: imageUrl ?? this.imageUrl,
       isActive: isActive ?? this.isActive,
     );
   }

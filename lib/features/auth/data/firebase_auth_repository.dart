@@ -214,6 +214,62 @@ class FirebaseAuthRepository {
     );
   }
 
+  Future<String?> sendPasswordResetEmail(String email) async {
+    final trimmed = email.trim().toLowerCase();
+    try {
+      await _auth.sendPasswordResetEmail(email: trimmed);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return mapAuthError(e);
+    } catch (_) {
+      return 'មិនអាចផ្ញើអ៊ីមែលកំណត់ពាក្យសម្ងាត់ឡើងវិញបានទេ';
+    }
+  }
+
+  Future<String?> updateUserProfile({
+    required String uid,
+    required String name,
+    required String email,
+    required String phone,
+    String? district,
+  }) async {
+    try {
+      final current = _auth.currentUser;
+      if (current != null && name.isNotEmpty) {
+        await current.updateDisplayName(name);
+      }
+      await _firestore.collection('users').doc(uid).update({
+        'fullName': name,
+        'email': email,
+        'phone': phone,
+        if (district != null) 'district': district,
+      });
+      return null;
+    } on FirebaseException catch (e) {
+      return e.message ?? 'មិនអាចរក្សាទុកព័ត៌មានបានទេ';
+    } catch (_) {
+      return 'មិនអាចរក្សាទុកព័ត៌មានបានទេ';
+    }
+  }
+
+  Future<String?> updatePassword(String newPassword) async {
+    try {
+      final current = _auth.currentUser;
+      if (current == null) {
+        return 'សូមចូលគណនីជាមុនសិន';
+      }
+      await current.updatePassword(newPassword);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'requires-recent-login') {
+        return 'សូមចាកចេញ ហើយចូលគណនីម្តងទៀត មុននឹងផ្លាស់ប្តូរពាក្យសម្ងាត់';
+      }
+      return mapAuthError(e);
+    } catch (_) {
+      return 'មិនអាចផ្លាស់ប្តូរពាក្យសម្ងាត់បានទេ';
+    }
+  }
+
   Future<void> signOut() => _auth.signOut();
 
   static String mapAuthError(FirebaseAuthException e) {

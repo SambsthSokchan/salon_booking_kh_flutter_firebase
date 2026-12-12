@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -219,9 +220,253 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
   StreamSubscription<User?>? _authSub;
   final Map<String, String> _userPasswords = {};
 
+  static AppDataState _emptyLiveState() {
+    return const AppDataState(
+      currentUser: null,
+      salons: [],
+      services: [],
+      staff: [],
+      bookings: [],
+      reviews: [],
+      promotions: [],
+      chatThreads: [],
+      chatMessages: [],
+      notifications: [],
+      payouts: [],
+      disputes: [],
+      tickets: [],
+      favoriteSalonIds: {},
+      salonRequests: [],
+      users: [],
+      categories: [
+        'កាត់សក់',
+        'លាបពណ៌សក់',
+        'ថែរក្សាមុខ',
+        'ធ្វើក្រចក',
+        'ស្ប៉ា និងម៉ាស្សា',
+        'តុបតែងមុខ',
+      ],
+      banners: [
+        'បញ្ចុះតម្លៃ 20% សម្រាប់ការកក់លើកដំបូង • WELCOME20',
+      ],
+      announcements: [],
+      platformCommissionPercent: 10,
+    );
+  }
+
   static AppDataState _initialState() {
-    final seed = _seedData();
-    return AppConfig.useMockData ? seed : seed.copyWith(clearUser: true);
+    return AppConfig.useMockData ? _seedData() : _emptyLiveState();
+  }
+
+  static SalonApprovalStatus _parseSalonStatus(String? raw) {
+    return switch (raw) {
+      'approved' => SalonApprovalStatus.approved,
+      'rejected' => SalonApprovalStatus.rejected,
+      'suspended' => SalonApprovalStatus.suspended,
+      _ => SalonApprovalStatus.pending,
+    };
+  }
+
+  static UserRole _parseUserRole(String? raw) {
+    return switch (raw) {
+      'owner' => UserRole.owner,
+      'admin' => UserRole.admin,
+      _ => UserRole.customer,
+    };
+  }
+
+  Salon _salonFromDoc(String id, Map<String, dynamic> data) {
+    return Salon(
+      id: id,
+      ownerId: (data['ownerId'] as String?) ?? '',
+      name: (data['name'] as String?) ?? (data['nameKm'] as String?) ?? '',
+      nameKm: (data['nameKm'] as String?) ?? (data['name'] as String?) ?? '',
+      district: (data['district'] as String?) ?? 'ភ្នំពេញ',
+      addressKm: (data['addressKm'] as String?) ?? '',
+      phone: (data['phone'] as String?) ?? '',
+      descriptionKm: (data['descriptionKm'] as String?) ?? '',
+      rating: (data['rating'] as num?)?.toDouble() ?? 5.0,
+      reviewCount: (data['reviewCount'] as num?)?.toInt() ?? 0,
+      priceTier: (data['priceTier'] as String?) ?? r'$$',
+      distanceKm: (data['distanceKm'] as num?)?.toDouble() ?? 1.5,
+      isOpenNow: (data['isOpenNow'] as bool?) ?? true,
+      coverImageUrl: (data['coverImageUrl'] as String?) ??
+          'https://images.unsplash.com/photo-1560066984-138dadb4c035?w=800',
+      categories: List<String>.from(
+        (data['categories'] as List?) ?? const ['កាត់សក់'],
+      ),
+      galleryUrls: List<String>.from((data['galleryUrls'] as List?) ?? const []),
+      khqrAccountId: (data['khqrAccountId'] as String?) ?? 'salon_kh@aba',
+      status: _parseSalonStatus(data['status'] as String?),
+      statusReason: data['statusReason'] as String?,
+      workingDays: _parseWorkingDays(data['workingDays']),
+    );
+  }
+
+  List<SalonWorkingDay> _parseWorkingDays(dynamic raw) {
+    if (raw is! List || raw.isEmpty) return _defaultWorkingDays;
+    return raw.whereType<Map>().map((m) {
+      return SalonWorkingDay(
+        dayKey: (m['dayKey'] as String?) ?? '',
+        dayLabelKm: (m['dayLabelKm'] as String?) ?? '',
+        isOpen: (m['isOpen'] as bool?) ?? true,
+        openTime: (m['openTime'] as String?) ?? '09:00',
+        closeTime: (m['closeTime'] as String?) ?? '20:00',
+      );
+    }).toList();
+  }
+
+  StaffMember _staffFromDoc(
+    String id,
+    String salonId,
+    Map<String, dynamic> data,
+  ) {
+    return StaffMember(
+      id: id,
+      salonId: (data['salonId'] as String?) ?? salonId,
+      name: (data['name'] as String?) ?? '',
+      roleKm: (data['roleKm'] as String?) ?? 'ជាងជំនាញ',
+      phone: (data['phone'] as String?) ?? '',
+      rating: (data['rating'] as num?)?.toDouble() ?? 4.9,
+      isAvailable: (data['isAvailable'] as bool?) ?? true,
+      avatarUrl: data['avatarUrl'] as String?,
+    );
+  }
+
+  AppUser _userFromDoc(String id, Map<String, dynamic> data) {
+    return AppUser(
+      id: id,
+      name: (data['fullName'] as String?) ??
+          (data['name'] as String?) ??
+          'អ្នកប្រើប្រាស់',
+      phone: (data['phone'] as String?) ?? '',
+      email: (data['email'] as String?) ?? '',
+      role: _parseUserRole(data['role'] as String?),
+      avatarUrl: data['avatarUrl'] as String?,
+      district: data['district'] as String?,
+      loyaltyPoints: (data['loyaltyPoints'] as num?)?.toInt() ?? 0,
+      isActive: (data['isActive'] as bool?) ?? true,
+    );
+  }
+
+  SalonService _serviceFromDoc(
+    String id,
+    String salonId,
+    Map<String, dynamic> data,
+  ) {
+    return SalonService(
+      id: id,
+      salonId: (data['salonId'] as String?) ?? salonId,
+      nameKm: (data['nameKm'] as String?) ?? '',
+      nameEn: (data['nameEn'] as String?) ?? 'Salon Service',
+      categoryKm: (data['categoryKm'] as String?) ?? 'កាត់សក់',
+      priceUsd: (data['priceUsd'] as num?)?.toDouble() ?? 0,
+      durationMinutes: (data['durationMinutes'] as num?)?.toInt() ?? 60,
+      descriptionKm: (data['descriptionKm'] as String?) ?? '',
+      imageUrl: (data['imageUrl'] as String?) ?? '',
+      isActive: (data['isActive'] as bool?) ?? true,
+    );
+  }
+
+  Map<String, dynamic> _serviceToMap(SalonService service) {
+    return {
+      'salonId': service.salonId,
+      'nameKm': service.nameKm,
+      'nameEn': service.nameEn,
+      'categoryKm': service.categoryKm,
+      'priceUsd': service.priceUsd,
+      'durationMinutes': service.durationMinutes,
+      'descriptionKm': service.descriptionKm,
+      'imageUrl': service.imageUrl,
+      'isActive': service.isActive,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  Future<String?> refreshFromFirestore() async {
+    final user = state.currentUser;
+    if (AppConfig.useMockData || user == null) return null;
+    try {
+      await _syncFromFirestore(user);
+      return null;
+    } on FirebaseException catch (e) {
+      return e.message ?? 'មិនអាចទាញយកទិន្នន័យពី Firestore បានទេ';
+    } catch (_) {
+      return 'មិនអាចទាញយកទិន្នន័យពី Firestore បានទេ';
+    }
+  }
+
+  Future<void> _syncFromFirestore(AppUser profile) async {
+    final db = FirebaseFirestore.instance;
+    final salonsById = <String, Salon>{};
+
+    if (profile.role == UserRole.admin) {
+      final snap = await db.collection('salons').get();
+      for (final doc in snap.docs) {
+        salonsById[doc.id] = _salonFromDoc(doc.id, doc.data());
+      }
+    } else {
+      final approvedSnap = await db
+          .collection('salons')
+          .where('status', isEqualTo: 'approved')
+          .get();
+      for (final doc in approvedSnap.docs) {
+        salonsById[doc.id] = _salonFromDoc(doc.id, doc.data());
+      }
+      final ownSnap = await db
+          .collection('salons')
+          .where('ownerId', isEqualTo: profile.id)
+          .get();
+      for (final doc in ownSnap.docs) {
+        salonsById[doc.id] = _salonFromDoc(doc.id, doc.data());
+      }
+    }
+
+    var users = <AppUser>[profile];
+    if (profile.role == UserRole.admin) {
+      final usersSnap = await db.collection('users').get();
+      users = usersSnap.docs
+          .map((doc) => _userFromDoc(doc.id, doc.data()))
+          .toList();
+    }
+
+    final serviceSnaps = await Future.wait(
+      salonsById.keys.map(
+        (salonId) => db
+            .collection('salons')
+            .doc(salonId)
+            .collection('services')
+            .get(),
+      ),
+    );
+    final staffSnaps = await Future.wait(
+      salonsById.keys.map(
+        (salonId) => db
+            .collection('salons')
+            .doc(salonId)
+            .collection('staff')
+            .get(),
+      ),
+    );
+    final services = <SalonService>[];
+    final staff = <StaffMember>[];
+    for (var i = 0; i < salonsById.keys.length; i++) {
+      final salonId = salonsById.keys.elementAt(i);
+      for (final doc in serviceSnaps[i].docs) {
+        services.add(_serviceFromDoc(doc.id, salonId, doc.data()));
+      }
+      for (final doc in staffSnaps[i].docs) {
+        staff.add(_staffFromDoc(doc.id, salonId, doc.data()));
+      }
+    }
+
+    if (!mounted) return;
+    state = state.copyWith(
+      salons: salonsById.values.toList(),
+      services: services,
+      staff: staff,
+      users: users,
+    );
   }
 
   void _initFirebaseAuthListener() {
@@ -230,7 +475,7 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
     _authSub = repo.authStateChanges().listen((firebaseUser) async {
       if (firebaseUser == null) {
         if (!mounted) return;
-        state = state.copyWith(clearUser: true);
+        state = _emptyLiveState();
         return;
       }
       try {
@@ -238,10 +483,11 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
         if (!mounted) return;
         if (!profile.isActive) {
           await repo.signOut();
-          state = state.copyWith(clearUser: true);
+          state = _emptyLiveState();
           return;
         }
         state = state.copyWith(currentUser: profile);
+        await _syncFromFirestore(profile);
       } catch (_) {
         // Keep current state if transient Firestore read fails.
       }
@@ -358,11 +604,29 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
     }
   }
 
-  void updateProfile({required String name, required String phone, String? district}) {
+  void updatePassword(String newPassword) {
     final user = state.currentUser;
     if (user == null) return;
+    _userPasswords[user.id] = newPassword;
+  }
+
+  void updateProfile({
+    required String name,
+    String? email,
+    required String phone,
+    String? district,
+  }) {
+    final user = state.currentUser;
+    if (user == null) return;
+    final updated = user.copyWith(
+      name: name,
+      email: email ?? user.email,
+      phone: phone,
+      district: district,
+    );
     state = state.copyWith(
-      currentUser: user.copyWith(name: name, phone: phone, district: district),
+      currentUser: updated,
+      users: state.users.map((u) => u.id == updated.id ? updated : u).toList(),
     );
   }
 
@@ -555,7 +819,7 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
   }
 
   // --- Owner Services, Staff, Working Hours, Gallery, Promotions, Salon Settings ---
-  void upsertService(SalonService service) {
+  Future<void> upsertService(SalonService service) async {
     final idx = state.services.indexWhere((s) => s.id == service.id);
     if (idx >= 0) {
       final list = [...state.services];
@@ -564,36 +828,100 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
     } else {
       state = state.copyWith(services: [service, ...state.services]);
     }
+    if (!AppConfig.useMockData && service.salonId.isNotEmpty) {
+      await FirebaseFirestore.instance
+          .collection('salons')
+          .doc(service.salonId)
+          .collection('services')
+          .doc(service.id)
+          .set(_serviceToMap(service), SetOptions(merge: true));
+    }
   }
 
-  void deleteService(String serviceId) {
+  Future<void> deleteService(String serviceId) async {
+    final existing =
+        state.services.where((s) => s.id == serviceId).firstOrNull;
     state = state.copyWith(
       services: state.services.where((s) => s.id != serviceId).toList(),
     );
+    if (!AppConfig.useMockData &&
+        existing != null &&
+        existing.salonId.isNotEmpty) {
+      await FirebaseFirestore.instance
+          .collection('salons')
+          .doc(existing.salonId)
+          .collection('services')
+          .doc(serviceId)
+          .delete();
+    }
   }
 
-  void addStaffMember(StaffMember member) {
+  Future<void> addStaffMember(StaffMember member) async {
     state = state.copyWith(staff: [member, ...state.staff]);
+    if (!AppConfig.useMockData && member.salonId.isNotEmpty) {
+      await FirebaseFirestore.instance
+          .collection('salons')
+          .doc(member.salonId)
+          .collection('staff')
+          .doc(member.id)
+          .set({
+        'salonId': member.salonId,
+        'name': member.name,
+        'roleKm': member.roleKm,
+        'phone': member.phone,
+        'rating': member.rating,
+        'isAvailable': member.isAvailable,
+        if (member.avatarUrl != null && member.avatarUrl!.isNotEmpty)
+          'avatarUrl': member.avatarUrl,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    }
   }
 
-  void updateWorkingHours(String salonId, List<SalonWorkingDay> days) {
+  Future<void> updateWorkingHours(
+    String salonId,
+    List<SalonWorkingDay> days,
+  ) async {
     state = state.copyWith(
       salons: state.salons
           .map((s) => s.id == salonId ? s.copyWith(workingDays: days) : s)
           .toList(),
     );
+    if (!AppConfig.useMockData && salonId.isNotEmpty) {
+      await FirebaseFirestore.instance.collection('salons').doc(salonId).update({
+        'workingDays': days
+            .map((d) => {
+                  'dayKey': d.dayKey,
+                  'dayLabelKm': d.dayLabelKm,
+                  'isOpen': d.isOpen,
+                  'openTime': d.openTime,
+                  'closeTime': d.closeTime,
+                })
+            .toList(),
+      });
+    }
   }
 
-  void addGalleryPhoto(String salonId, String url) {
+  Future<void> addGalleryPhoto(String salonId, String url) async {
+    final target = state.salons.where((s) => s.id == salonId).firstOrNull;
+    final nextGallery = [...?target?.galleryUrls, url];
     state = state.copyWith(
       salons: state.salons.map((s) {
         if (s.id != salonId) return s;
         return s.copyWith(galleryUrls: [...s.galleryUrls, url]);
       }).toList(),
     );
+    if (!AppConfig.useMockData && salonId.isNotEmpty) {
+      await FirebaseFirestore.instance.collection('salons').doc(salonId).update({
+        'galleryUrls': nextGallery,
+      });
+    }
   }
 
-  void removeGalleryPhoto(String salonId, String url) {
+  Future<void> removeGalleryPhoto(String salonId, String url) async {
+    final target = state.salons.where((s) => s.id == salonId).firstOrNull;
+    final nextGallery =
+        (target?.galleryUrls ?? const <String>[]).where((u) => u != url).toList();
     state = state.copyWith(
       salons: state.salons.map((s) {
         if (s.id != salonId) return s;
@@ -602,6 +930,11 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
         );
       }).toList(),
     );
+    if (!AppConfig.useMockData && salonId.isNotEmpty) {
+      await FirebaseFirestore.instance.collection('salons').doc(salonId).update({
+        'galleryUrls': nextGallery,
+      });
+    }
   }
 
   void updateSalonProfile(Salon updated) {
@@ -610,19 +943,86 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
     );
   }
 
+  Future<String?> submitNewSalonApplication(Salon salon) async {
+    if (!AppConfig.useMockData) {
+      try {
+        await FirebaseFirestore.instance.collection('salons').doc(salon.id).set({
+          'ownerId': salon.ownerId,
+          'name': salon.name,
+          'nameKm': salon.nameKm,
+          'district': salon.district,
+          'addressKm': salon.addressKm,
+          'phone': salon.phone,
+          'khqrAccountId': salon.khqrAccountId,
+          'descriptionKm': salon.descriptionKm,
+          'rating': salon.rating,
+          'reviewCount': salon.reviewCount,
+          'priceTier': salon.priceTier,
+          'distanceKm': salon.distanceKm,
+          'isOpenNow': salon.isOpenNow,
+          'coverImageUrl': salon.coverImageUrl,
+          'categories': salon.categories,
+          'galleryUrls': salon.galleryUrls,
+          'status': 'pending',
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      } on FirebaseException catch (e) {
+        return e.message ?? 'មិនអាចរក្សាទុកហាងទៅ Firestore បានទេ';
+      } catch (_) {
+        return 'មិនអាចរក្សាទុកហាងទៅ Firestore បានទេ';
+      }
+    }
+    state = state.copyWith(salons: [salon, ...state.salons]);
+    return null;
+  }
+
   void updateSalonStatus(
     String salonId,
     SalonApprovalStatus status, {
     String? reason,
   }) {
-    state = state.copyWith(
-      salons: state.salons
+    String? targetOwnerId;
+    final updatedSalons = state.salons.map((s) {
+      if (s.id == salonId) {
+        targetOwnerId = s.ownerId;
+        return s.copyWith(status: status, statusReason: reason);
+      }
+      return s;
+    }).toList();
+
+    var updatedUsers = state.users;
+    var updatedCurrentUser = state.currentUser;
+    if (status == SalonApprovalStatus.approved && targetOwnerId != null) {
+      updatedUsers = state.users
           .map(
-            (s) => s.id == salonId
-                ? s.copyWith(status: status, statusReason: reason)
-                : s,
+            (u) => u.id == targetOwnerId ? u.copyWith(role: UserRole.owner) : u,
           )
-          .toList(),
+          .toList();
+      if (updatedCurrentUser?.id == targetOwnerId) {
+        updatedCurrentUser = updatedCurrentUser!.copyWith(role: UserRole.owner);
+      }
+      if (!AppConfig.useMockData) {
+        final db = FirebaseFirestore.instance;
+        db.collection('salons').doc(salonId).update({'status': 'approved'});
+        db.collection('users').doc(targetOwnerId).update({'role': 'owner'});
+      }
+    } else if (!AppConfig.useMockData) {
+      final statusStr = switch (status) {
+        SalonApprovalStatus.pending => 'pending',
+        SalonApprovalStatus.approved => 'approved',
+        SalonApprovalStatus.rejected => 'rejected',
+        SalonApprovalStatus.suspended => 'suspended',
+      };
+      FirebaseFirestore.instance.collection('salons').doc(salonId).update({
+        'status': statusStr,
+        if (reason != null) 'statusReason': reason,
+      });
+    }
+
+    state = state.copyWith(
+      salons: updatedSalons,
+      users: updatedUsers,
+      currentUser: updatedCurrentUser,
     );
   }
 
@@ -789,6 +1189,30 @@ final filteredSalonsProvider = Provider<List<Salon>>((ref) {
 /// Owner's primary salon in mock data.
 final ownerSalonProvider = Provider<Salon>((ref) {
   final state = ref.watch(appDataProvider);
+  final uid = state.currentUser?.id;
+  if (uid != null) {
+    final own = state.salons.where((s) => s.ownerId == uid).toList();
+    if (own.isNotEmpty) return own.first;
+  }
+  if (!AppConfig.useMockData || state.salons.isEmpty) {
+    return Salon(
+      id: 'pending_salon',
+      ownerId: uid ?? '',
+      name: '',
+      nameKm: 'ហាងរបស់ខ្ញុំ',
+      district: 'បឹងកេងកង ១',
+      addressKm: 'ភ្នំពេញ',
+      phone: state.currentUser?.phone ?? '',
+      descriptionKm: '',
+      rating: 5.0,
+      reviewCount: 0,
+      distanceKm: 1.0,
+      priceTier: r'$$',
+      coverImageUrl: '',
+      categories: const ['កាត់សក់'],
+      workingDays: _defaultWorkingDays,
+    );
+  }
   return state.salons.firstWhere(
     (s) => s.ownerId == 'owner_1',
     orElse: () => state.salons.first,
@@ -1178,9 +1602,9 @@ AppDataState _seedData() {
         salonNameKm: 'អប្សរា រ៉ូស ប៊ីយូធី & ស្ប៉ា',
         customerId: 'cust_1',
         customerName: 'សុខ ចន្ទ្រា',
-        lastMessage: 'សួស្តីបង! ថ្ងៃស្អែកម៉ោង ១០:៣០ មានកន្លែងទំនេរណាបង។',
-        lastMessageTime: '១០:១៥',
-        unreadCount: 1,
+        lastMessage: '',
+        lastMessageTime: '',
+        unreadCount: 0,
       ),
       ChatThread(
         id: 'thr_2',
@@ -1188,31 +1612,12 @@ AppDataState _seedData() {
         salonNameKm: 'ខ្មែរស៊ីល ណែល & ឡាស ចំការមន',
         customerId: 'cust_1',
         customerName: 'សុខ ចន្ទ្រា',
-        lastMessage: 'សូមអរគុណសម្រាប់ការកក់សេវាកម្មជាមួយហាងយើងខ្ញុំ!',
-        lastMessageTime: 'ម្សិលមិញ',
+        lastMessage: '',
+        lastMessageTime: '',
         unreadCount: 0,
       ),
     ],
-    chatMessages: const [
-      ChatMessage(
-        id: 'm_1',
-        threadId: 'thr_1',
-        senderId: 'cust_1',
-        senderName: 'សុខ ចន្ទ្រា',
-        isFromCustomer: true,
-        text: 'សួស្តី! តើថ្ងៃស្អែកម៉ោង ១០:៣០ មានជាងទំនេរទេ?',
-        timeLabel: '១០:១២',
-      ),
-      ChatMessage(
-        id: 'm_2',
-        threadId: 'thr_1',
-        senderId: 'owner_1',
-        senderName: 'អប្សរា រ៉ូស ប៊ីយូធី & ស្ប៉ា',
-        isFromCustomer: false,
-        text: 'សួស្តីបង! ថ្ងៃស្អែកម៉ោង ១០:៣០ មានកន្លែងទំនេរណាបង។',
-        timeLabel: '១០:១៥',
-      ),
-    ],
+    chatMessages: const [],
     notifications: const [
       AppNotification(
         id: 'noti_1',

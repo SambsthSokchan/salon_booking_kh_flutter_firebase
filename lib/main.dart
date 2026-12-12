@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -33,6 +35,7 @@ class SalonBookingKhApp extends ConsumerWidget {
       title: 'SalonBookingKH',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
+      scrollBehavior: _AppScrollBehavior(),
       locale: locale,
       supportedLocales: const [
         Locale('km'),
@@ -78,4 +81,14 @@ class SalonBookingKhApp extends ConsumerWidget {
       },
     );
   }
+}
+
+class _AppScrollBehavior extends MaterialScrollBehavior {
+  @override
+  Set<PointerDeviceKind> get dragDevices => {
+        PointerDeviceKind.touch,
+        PointerDeviceKind.mouse,
+        PointerDeviceKind.stylus,
+        PointerDeviceKind.trackpad,
+      };
 }

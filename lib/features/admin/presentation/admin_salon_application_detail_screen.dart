@@ -16,11 +16,35 @@ class AdminSalonApplicationDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final salons = ref.watch(appDataProvider).salons;
+    final data = ref.watch(appDataProvider);
+    final salons = data.salons;
     final salon = salons.firstWhere(
       (s) => s.id == salonId,
       orElse: () => salons.first,
     );
+    final owner = data.users.where((u) => u.id == salon.ownerId).firstOrNull;
+    final (badgeLabel, badgeBg, badgeFg) = switch (salon.status) {
+      SalonApprovalStatus.pending => (
+          'កំពុងរង់ចាំ',
+          AppColors.primarySoft,
+          AppColors.onPrimarySoft,
+        ),
+      SalonApprovalStatus.approved => (
+          'បានអនុម័ត',
+          AppColors.successSoft,
+          AppColors.success,
+        ),
+      SalonApprovalStatus.rejected => (
+          'បានបដិសេធ',
+          AppColors.errorSoft,
+          AppColors.error,
+        ),
+      SalonApprovalStatus.suspended => (
+          'បានផ្អាក',
+          AppColors.surfaceContainerLow,
+          AppColors.onSurfaceMuted,
+        ),
+    };
 
     void rejectWithReason() {
       final reasonCtrl = TextEditingController();
@@ -69,9 +93,28 @@ class AdminSalonApplicationDetailScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: AppColors.surface,
-      appBar: const AppTopBar(title: 'ព័ត៌មានសំណើចុះឈ្មោះហាង'),
+      appBar: AppTopBar(
+        title: 'ព័ត៌មានលម្អិតពាក្យស្នើសុំ',
+        actions: [
+          Container(
+            margin: const EdgeInsets.only(right: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: badgeBg,
+              borderRadius: BorderRadius.circular(AppColors.radiusPill),
+            ),
+            child: Text(
+              badgeLabel,
+              style: AppTypography.labelSmall.copyWith(
+                color: badgeFg,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
         children: [
           Container(
             padding: const EdgeInsets.all(18),
@@ -83,16 +126,14 @@ class AdminSalonApplicationDetailScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(salon.nameKm, style: AppTypography.headlineMedium),
-                Text(salon.name, style: AppTypography.bodySmall),
-                const Divider(height: 22),
-                _RowItem('ខណ្ឌ', salon.district),
-                const SizedBox(height: 8),
-                _RowItem('អាសយដ្ឋាន', salon.addressKm),
-                const SizedBox(height: 8),
-                _RowItem('ទូរស័ព្ទ', salon.phone),
-                const SizedBox(height: 8),
-                _RowItem('KHQR', salon.khqrAccountId),
+                Text(salon.nameKm, style: AppTypography.titleLarge),
+                const SizedBox(height: 6),
+                Text(
+                  '${salon.district}, ${salon.addressKm}',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.onSurfaceMuted,
+                  ),
+                ),
                 if (salon.statusReason != null) ...[
                   const SizedBox(height: 12),
                   Container(
@@ -114,25 +155,121 @@ class AdminSalonApplicationDetailScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const SizedBox(height: 20),
-          AppPillButton(
-            label: 'អនុម័តហាងនេះ (Approve)',
-            onPressed: () {
-              ref.read(appDataProvider.notifier).updateSalonStatus(
-                    salon.id,
-                    SalonApprovalStatus.approved,
-                  );
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('បានអនុម័តហាង ${salon.nameKm}!')),
-              );
-              context.pop();
-            },
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppColors.radiusCard),
+              border: Border.all(color: AppColors.outline),
+            ),
+            child: Column(
+              children: [
+                _RowItem('ឈ្មោះម្ចាស់ហាង', owner?.name ?? 'ម្ចាស់ហាង'),
+                const SizedBox(height: 10),
+                _RowItem('លេខទូរស័ព្ទ', salon.phone),
+                const SizedBox(height: 10),
+                const _RowItem('ម៉ោងធ្វើការ', '09:00 - 20:00 (រាល់ថ្ងៃ)'),
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
-          AppPillButton(
-            label: 'បដិសេធសំណើ (Reject)',
-            variant: AppPillButtonVariant.danger,
-            onPressed: rejectWithReason,
+          const SizedBox(height: 18),
+          Text('រូបភាពដែលបានដាក់ស្នើ', style: AppTypography.titleMedium),
+          const SizedBox(height: 12),
+          const Row(
+            children: [
+              Expanded(
+                child: _SubmittedDocTile(
+                  icon: Icons.storefront_outlined,
+                  label: 'មុខហាង',
+                ),
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: _SubmittedDocTile(
+                  icon: Icons.chair_outlined,
+                  label: 'ខាងក្នុងហាង',
+                ),
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: _SubmittedDocTile(
+                  icon: Icons.badge_outlined,
+                  label: 'អាជ្ញាប័ណ្ណ\nអាជីវកម្ម',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceContainer,
+          border: Border(top: BorderSide(color: AppColors.outline)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            children: [
+              Expanded(
+                child: AppPillButton(
+                  label: 'បដិសេធ',
+                  variant: AppPillButtonVariant.outlined,
+                  onPressed: rejectWithReason,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppPillButton(
+                  label: 'អនុម័តហាង',
+                  onPressed: () {
+                    ref.read(appDataProvider.notifier).updateSalonStatus(
+                          salon.id,
+                          SalonApprovalStatus.approved,
+                        );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('បានអនុម័តហាង ${salon.nameKm}!')),
+                    );
+                    context.pop();
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SubmittedDocTile extends StatelessWidget {
+  const _SubmittedDocTile({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 104,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: AppColors.primarySoft,
+        borderRadius: BorderRadius.circular(AppColors.radiusCard),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: AppColors.onPrimarySoft, size: 26),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            style: AppTypography.labelSmall.copyWith(
+              color: AppColors.onPrimarySoft,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ],
       ),
