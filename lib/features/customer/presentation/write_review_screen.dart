@@ -30,10 +30,16 @@ class _WriteReviewScreenState extends ConsumerState<WriteReviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final booking = ref.watch(appDataProvider).bookings.firstWhere(
-          (b) => b.id == widget.bookingId,
-          orElse: () => ref.read(appDataProvider).bookings.first,
-        );
+    final bookings = ref.watch(appDataProvider).bookings;
+    final booking = bookings.where((b) => b.id == widget.bookingId).firstOrNull ??
+        bookings.firstOrNull;
+    if (booking == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppTopBar(title: 'សរសេរមតិវាយតម្លៃ'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.surface,

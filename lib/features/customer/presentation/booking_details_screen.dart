@@ -19,10 +19,15 @@ class BookingDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final bookings = ref.watch(appDataProvider).bookings;
-    final booking = bookings.firstWhere(
-      (b) => b.id == bookingId,
-      orElse: () => bookings.first,
-    );
+    final booking = bookings.where((b) => b.id == bookingId).firstOrNull ??
+        bookings.firstOrNull;
+    if (booking == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppTopBar(title: 'ព័ត៌មានលម្អិតការកក់'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
     final canModify = booking.status == BookingStatus.pending ||
         booking.status == BookingStatus.confirmed;
@@ -127,7 +132,12 @@ class BookingDetailsScreen extends ConsumerWidget {
             label: 'ជជែកជាមួយហាង',
             variant: AppPillButtonVariant.outlined,
             icon: Icons.chat_bubble_outline_rounded,
-            onPressed: () => context.push('/customer/messages/thr_1'),
+            onPressed: () {
+              final tid = ref
+                  .read(appDataProvider.notifier)
+                  .ensureChatThread(booking.salonId);
+              context.push('/customer/messages/$tid');
+            },
           ),
         ],
       ),

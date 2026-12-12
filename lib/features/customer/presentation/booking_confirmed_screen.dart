@@ -14,10 +14,15 @@ class BookingConfirmedScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appDataProvider);
-    final booking = data.bookings.firstWhere(
-      (b) => b.id == data.lastConfirmedBookingId,
-      orElse: () => data.bookings.first,
-    );
+    final booking =
+        data.bookings.where((b) => b.id == data.lastConfirmedBookingId).firstOrNull ??
+            data.bookings.firstOrNull;
+    if (booking == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.surface,

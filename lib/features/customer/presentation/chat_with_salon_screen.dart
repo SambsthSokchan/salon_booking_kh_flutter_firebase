@@ -44,17 +44,19 @@ class _ChatWithSalonScreenState extends ConsumerState<ChatWithSalonScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(appDataProvider);
-    final thread = data.chatThreads.firstWhere(
-      (t) => t.id == widget.threadId,
-      orElse: () => data.chatThreads.first,
-    );
-    final messages =
-        data.chatMessages.where((m) => m.threadId == thread.id).toList();
+    final thread =
+        data.chatThreads.where((t) => t.id == widget.threadId).firstOrNull ??
+            data.chatThreads.firstOrNull;
+    final messages = data.chatMessages
+        .where((m) => m.threadId == (thread?.id ?? widget.threadId))
+        .toList();
 
     return Scaffold(
       backgroundColor: AppColors.surface,
       appBar: AppTopBar(
-        title: widget.isOwnerView ? thread.customerName : thread.salonNameKm,
+        title: thread == null
+            ? 'សារ'
+            : (widget.isOwnerView ? thread.customerName : thread.salonNameKm),
       ),
       body: Column(
         children: [

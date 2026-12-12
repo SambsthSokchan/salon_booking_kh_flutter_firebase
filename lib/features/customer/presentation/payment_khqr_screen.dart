@@ -22,14 +22,18 @@ class PaymentKhqrScreen extends ConsumerWidget {
     final data = ref.watch(appDataProvider);
     final draft = ref.watch(bookingDraftProvider);
 
-    final salon = data.salons.firstWhere(
-      (s) => s.id == draft.salonId,
-      orElse: () => data.salons.first,
-    );
-    final service = data.services.firstWhere(
-      (s) => s.id == draft.serviceId,
-      orElse: () => data.services.first,
-    );
+    final salon = data.salons.where((s) => s.id == draft.salonId).firstOrNull ??
+        data.salons.firstOrNull;
+    final service =
+        data.services.where((s) => s.id == draft.serviceId).firstOrNull ??
+            data.services.firstOrNull;
+    if (salon == null || service == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppTopBar(title: 'បង់ប្រាក់តាម KHQR'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     StaffMember? staff;
     if (draft.staffId != null) {
       staff = data.staff.where((st) => st.id == draft.staffId).firstOrNull;

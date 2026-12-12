@@ -1135,6 +1135,27 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
   }
 
   // --- Chat ---
+  String ensureChatThread(String salonId) {
+    final user = state.currentUser ?? _customerUser;
+    final existing = state.chatThreads
+        .where((t) => t.salonId == salonId && t.customerId == user.id)
+        .firstOrNull;
+    if (existing != null) return existing.id;
+
+    final salon = state.salons.where((s) => s.id == salonId).firstOrNull;
+    final thread = ChatThread(
+      id: 'thr_${salonId}_${user.id}',
+      salonId: salonId,
+      salonNameKm: salon?.nameKm ?? 'ហាងសាឡន',
+      customerId: user.id,
+      customerName: user.name,
+      lastMessage: '',
+      lastMessageTime: '',
+    );
+    state = state.copyWith(chatThreads: [thread, ...state.chatThreads]);
+    return thread.id;
+  }
+
   void sendMessage({
     required String threadId,
     required String text,

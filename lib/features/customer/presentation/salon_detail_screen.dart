@@ -182,8 +182,12 @@ class SalonDetailScreen extends ConsumerWidget {
                       ),
                       const Spacer(),
                       IconButton(
-                        onPressed: () =>
-                            context.push('/customer/messages/thr_1'),
+                        onPressed: () {
+                          final tid = ref
+                              .read(appDataProvider.notifier)
+                              .ensureChatThread(salon.id);
+                          context.push('/customer/messages/$tid');
+                        },
                         style: IconButton.styleFrom(
                           backgroundColor: AppColors.surfaceContainer,
                           side: const BorderSide(color: AppColors.outline),
