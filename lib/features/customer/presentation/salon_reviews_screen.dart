@@ -16,11 +16,20 @@ class SalonReviewsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appDataProvider);
-    final salon = data.salons.firstWhere(
-      (s) => s.id == salonId,
-      orElse: () => data.salons.first,
-    );
+    final salon = data.salons.where((s) => s.id == salonId).firstOrNull ??
+        data.salons.firstOrNull;
+    if (salon == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppTopBar(title: 'មតិយោបល់អតិថិជន'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     final reviews = data.reviews.where((r) => r.salonId == salon.id).toList();
+    final reviewCount = reviews.isNotEmpty ? reviews.length : salon.reviewCount;
+    final avgRating = reviews.isNotEmpty
+        ? reviews.fold<double>(0, (s, r) => s + r.rating) / reviews.length
+        : salon.rating;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
@@ -41,11 +50,11 @@ class SalonReviewsScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      salon.rating.toStringAsFixed(1),
+                      avgRating.toStringAsFixed(1),
                       style: AppTypography.displayLarge,
                     ),
                     Text(
-                      '${salon.reviewCount} មតិយោបល់',
+                      '$reviewCount មតិយោបល់',
                       style: AppTypography.bodySmall,
                     ),
                   ],

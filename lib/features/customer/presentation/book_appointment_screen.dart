@@ -89,10 +89,15 @@ class _BookAppointmentScreenState extends ConsumerState<BookAppointmentScreen> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(appDataProvider);
-    final salon = data.salons.firstWhere(
-      (s) => s.id == widget.salonId,
-      orElse: () => data.salons.first,
-    );
+    final salon = data.salons.where((s) => s.id == widget.salonId).firstOrNull ??
+        data.salons.firstOrNull;
+    if (salon == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppTopBar(title: 'កក់ការណាត់ជួប'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     final services = data.services
         .where((s) => s.salonId == salon.id && s.isActive)
         .toList();
@@ -100,10 +105,19 @@ class _BookAppointmentScreenState extends ConsumerState<BookAppointmentScreen> {
         services.isEmpty ? data.services.take(2).toList() : services;
     final staff = data.staff.where((st) => st.salonId == salon.id).toList();
 
-    final selectedService = fallbackServices.firstWhere(
-      (s) => s.id == _selectedServiceId,
-      orElse: () => fallbackServices.first,
-    );
+    final selectedService = fallbackServices
+            .where((s) => s.id == _selectedServiceId)
+            .firstOrNull ??
+        fallbackServices.firstOrNull;
+    if (selectedService == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppTopBar(title: 'កក់ការណាត់ជួប'),
+        body: Center(
+          child: Text('ហាងនេះមិនទាន់មានសេវាកម្មនៅឡើយទេ។'),
+        ),
+      );
+    }
 
     return Scaffold(
       backgroundColor: AppColors.surface,

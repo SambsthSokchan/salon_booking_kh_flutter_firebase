@@ -333,6 +333,142 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
     );
   }
 
+  Review _reviewFromDoc(
+    String id,
+    String salonId,
+    Map<String, dynamic> data,
+  ) {
+    return Review(
+      id: id,
+      salonId: (data['salonId'] as String?) ?? salonId,
+      customerId: (data['customerId'] as String?) ?? '',
+      customerName: (data['customerName'] as String?) ?? 'អតិថិជន',
+      serviceNameKm: (data['serviceNameKm'] as String?) ?? '',
+      rating: (data['rating'] as num?)?.toDouble() ?? 5.0,
+      commentKm: (data['commentKm'] as String?) ?? '',
+      dateLabel: (data['dateLabel'] as String?) ?? 'ថ្ងៃនេះ',
+      ownerReplyKm: data['ownerReplyKm'] as String?,
+    );
+  }
+
+  String _paymentStatusStr(PaymentStatus s) => switch (s) {
+        PaymentStatus.unpaid => 'unpaid',
+        PaymentStatus.pendingVerification => 'pending_verification',
+        PaymentStatus.paid => 'paid',
+        PaymentStatus.refunded => 'refunded',
+      };
+
+  PaymentStatus _parsePaymentStatus(String? raw) => switch (raw) {
+        'pending_verification' => PaymentStatus.pendingVerification,
+        'paid' => PaymentStatus.paid,
+        'refunded' => PaymentStatus.refunded,
+        _ => PaymentStatus.unpaid,
+      };
+
+  BookingStatus _parseBookingStatus(String? raw) => switch (raw) {
+        'confirmed' => BookingStatus.confirmed,
+        'completed' => BookingStatus.completed,
+        'cancelled' => BookingStatus.cancelled,
+        'noShow' => BookingStatus.noShow,
+        _ => BookingStatus.pending,
+      };
+
+  Booking _bookingFromDoc(String id, Map<String, dynamic> data) {
+    final ts = data['appointmentDate'];
+    final date = ts is Timestamp
+        ? ts.toDate()
+        : (ts is String ? DateTime.tryParse(ts) : null) ?? DateTime.now();
+    return Booking(
+      id: id,
+      code: (data['code'] as String?) ?? '#SBK',
+      salonId: (data['salonId'] as String?) ?? '',
+      salonNameKm: (data['salonNameKm'] as String?) ?? '',
+      serviceId: (data['serviceId'] as String?) ?? '',
+      serviceNameKm: (data['serviceNameKm'] as String?) ?? '',
+      ownerId: (data['ownerId'] as String?) ?? '',
+      customerId: data['customerId'] as String?,
+      customerName: data['customerName'] as String?,
+      customerPhone: data['customerPhone'] as String?,
+      staffId: data['staffId'] as String?,
+      staffName: data['staffName'] as String?,
+      appointmentDate: date,
+      timeSlot: (data['timeSlot'] as String?) ?? '10:00',
+      durationMinutes: (data['durationMinutes'] as num?)?.toInt() ?? 60,
+      totalUsd: (data['totalUsd'] as num?)?.toDouble() ?? 0,
+      status: _parseBookingStatus(data['status'] as String?),
+      paymentStatus: _parsePaymentStatus(data['paymentStatus'] as String?),
+      paymentMethod: (data['paymentMethod'] as String?) == 'cash'
+          ? PaymentMethod.cash
+          : PaymentMethod.khqr,
+      isWalkIn: (data['isWalkIn'] as bool?) ?? false,
+      walkInName: data['walkInName'] as String?,
+      walkInPhone: data['walkInPhone'] as String?,
+      notes: data['notes'] as String?,
+      voucherCode: data['voucherCode'] as String?,
+      discountUsd: (data['discountUsd'] as num?)?.toDouble() ?? 0,
+    );
+  }
+
+  Map<String, dynamic> _bookingToMap(Booking b) {
+    return {
+      'code': b.code,
+      'salonId': b.salonId,
+      'salonNameKm': b.salonNameKm,
+      'serviceId': b.serviceId,
+      'serviceNameKm': b.serviceNameKm,
+      'ownerId': b.ownerId,
+      'customerId': b.customerId,
+      'customerName': b.customerName,
+      'customerPhone': b.customerPhone,
+      'staffId': b.staffId,
+      'staffName': b.staffName,
+      'appointmentDate': Timestamp.fromDate(b.appointmentDate),
+      'timeSlot': b.timeSlot,
+      'durationMinutes': b.durationMinutes,
+      'totalUsd': b.totalUsd,
+      'status': b.status.name,
+      'paymentStatus': _paymentStatusStr(b.paymentStatus),
+      'paymentMethod': b.paymentMethod.name,
+      'isWalkIn': b.isWalkIn,
+      'walkInName': b.walkInName,
+      'walkInPhone': b.walkInPhone,
+      'notes': b.notes,
+      'voucherCode': b.voucherCode,
+      'discountUsd': b.discountUsd,
+      'updatedAt': FieldValue.serverTimestamp(),
+    };
+  }
+
+  ChatThread _chatThreadFromDoc(String id, Map<String, dynamic> data) {
+    return ChatThread(
+      id: id,
+      salonId: (data['salonId'] as String?) ?? '',
+      salonNameKm: (data['salonNameKm'] as String?) ?? '',
+      customerId: (data['customerId'] as String?) ?? '',
+      customerName: (data['customerName'] as String?) ?? 'អតិថិជន',
+      lastMessage: (data['lastMessage'] as String?) ?? '',
+      lastMessageTime: (data['lastMessageTime'] as String?) ?? '',
+      unreadCount: (data['unreadCount'] as num?)?.toInt() ?? 0,
+      avatarUrl: data['avatarUrl'] as String?,
+    );
+  }
+
+  ChatMessage _chatMessageFromDoc(
+    String id,
+    String threadId,
+    Map<String, dynamic> data,
+  ) {
+    return ChatMessage(
+      id: id,
+      threadId: threadId,
+      senderId: (data['senderId'] as String?) ?? '',
+      senderName: (data['senderName'] as String?) ?? '',
+      isFromCustomer: (data['isFromCustomer'] as bool?) ?? true,
+      text: (data['text'] as String?) ?? '',
+      timeLabel: (data['timeLabel'] as String?) ?? '',
+    );
+  }
+
   AppUser _userFromDoc(String id, Map<String, dynamic> data) {
     return AppUser(
       id: id,
@@ -448,8 +584,18 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
             .get(),
       ),
     );
+    final reviewSnaps = await Future.wait(
+      salonsById.keys.map(
+        (salonId) => db
+            .collection('salons')
+            .doc(salonId)
+            .collection('reviews')
+            .get(),
+      ),
+    );
     final services = <SalonService>[];
     final staff = <StaffMember>[];
+    final reviews = <Review>[];
     for (var i = 0; i < salonsById.keys.length; i++) {
       final salonId = salonsById.keys.elementAt(i);
       for (final doc in serviceSnaps[i].docs) {
@@ -458,13 +604,139 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       for (final doc in staffSnaps[i].docs) {
         staff.add(_staffFromDoc(doc.id, salonId, doc.data()));
       }
+      for (final doc in reviewSnaps[i].docs) {
+        reviews.add(_reviewFromDoc(doc.id, salonId, doc.data()));
+      }
     }
+
+    final bookingsById = <String, Booking>{};
+    if (profile.role == UserRole.admin) {
+      final bSnap = await db.collection('bookings').get();
+      for (final doc in bSnap.docs) {
+        bookingsById[doc.id] = _bookingFromDoc(doc.id, doc.data());
+      }
+    } else {
+      final custBookings = await db
+          .collection('bookings')
+          .where('customerId', isEqualTo: profile.id)
+          .get();
+      for (final doc in custBookings.docs) {
+        bookingsById[doc.id] = _bookingFromDoc(doc.id, doc.data());
+      }
+      final ownBookings = await db
+          .collection('bookings')
+          .where('ownerId', isEqualTo: profile.id)
+          .get();
+      for (final doc in ownBookings.docs) {
+        bookingsById[doc.id] = _bookingFromDoc(doc.id, doc.data());
+      }
+    }
+
+    final threadsById = <String, ChatThread>{};
+    if (profile.role == UserRole.admin) {
+      final cSnap = await db.collection('chats').get();
+      for (final doc in cSnap.docs) {
+        threadsById[doc.id] = _chatThreadFromDoc(doc.id, doc.data());
+      }
+    } else {
+      final custChats = await db
+          .collection('chats')
+          .where('customerId', isEqualTo: profile.id)
+          .get();
+      for (final doc in custChats.docs) {
+        threadsById[doc.id] = _chatThreadFromDoc(doc.id, doc.data());
+      }
+      final ownChats = await db
+          .collection('chats')
+          .where('ownerId', isEqualTo: profile.id)
+          .get();
+      for (final doc in ownChats.docs) {
+        threadsById[doc.id] = _chatThreadFromDoc(doc.id, doc.data());
+      }
+    }
+    final msgSnaps = await Future.wait(
+      threadsById.keys.map(
+        (tid) => db.collection('chats').doc(tid).collection('messages').get(),
+      ),
+    );
+    final chatMessages = <ChatMessage>[];
+    for (var i = 0; i < threadsById.keys.length; i++) {
+      final tid = threadsById.keys.elementAt(i);
+      for (final doc in msgSnaps[i].docs) {
+        chatMessages.add(_chatMessageFromDoc(doc.id, tid, doc.data()));
+      }
+    }
+
+    final notifSnap = await db
+        .collection('users')
+        .doc(profile.id)
+        .collection('notifications')
+        .get();
+    final notifications = notifSnap.docs.map((doc) {
+      final d = doc.data();
+      return AppNotification(
+        id: doc.id,
+        titleKm: (d['titleKm'] as String?) ?? '',
+        bodyKm: (d['bodyKm'] as String?) ?? '',
+        timeLabel: (d['timeLabel'] as String?) ?? 'ថ្មីៗ',
+        isRead: (d['isRead'] as bool?) ?? false,
+        type: (d['type'] as String?) ?? 'booking',
+      );
+    }).toList();
+
+    final ownSalonIds = salonsById.values
+        .where((s) => s.ownerId == profile.id)
+        .map((s) => s.id)
+        .toSet();
+    for (final b in bookingsById.values) {
+      if (ownSalonIds.contains(b.salonId) &&
+          b.status == BookingStatus.pending) {
+        notifications.add(
+          AppNotification(
+            id: 'noti_bk_${b.id}',
+            titleKm: 'សំណើការកក់ថ្មី',
+            bodyKm:
+                '${b.displayCustomerName} បានស្នើសុំសេវាកម្ម ${b.serviceNameKm} ម៉ោង ${b.timeSlot}។',
+            timeLabel: 'ថ្មីៗ',
+            type: 'booking',
+          ),
+        );
+      }
+    }
+    for (final r in reviews) {
+      if (ownSalonIds.contains(r.salonId) &&
+          (r.ownerReplyKm == null || r.ownerReplyKm!.isEmpty)) {
+        notifications.add(
+          AppNotification(
+            id: 'noti_rev_${r.id}',
+            titleKm: 'ការវាយតម្លៃផ្កាយ ${r.rating.toStringAsFixed(0)} ថ្មី',
+            bodyKm: '${r.customerName}: ${r.commentKm}',
+            timeLabel: r.dateLabel,
+            type: 'review',
+          ),
+        );
+      }
+    }
+
+    final updatedSalons = salonsById.values.map((s) {
+      final salonRevs = reviews.where((r) => r.salonId == s.id).toList();
+      if (salonRevs.isEmpty) return s;
+      final avg =
+          salonRevs.fold<double>(0, (sum, r) => sum + r.rating) /
+          salonRevs.length;
+      return s.copyWith(rating: avg, reviewCount: salonRevs.length);
+    }).toList();
 
     if (!mounted) return;
     state = state.copyWith(
-      salons: salonsById.values.toList(),
+      salons: updatedSalons,
       services: services,
       staff: staff,
+      reviews: reviews,
+      bookings: bookingsById.values.toList(),
+      chatThreads: threadsById.values.toList(),
+      chatMessages: chatMessages,
+      notifications: notifications,
       users: users,
     );
   }
@@ -684,6 +956,14 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       bookings: [booking, ...state.bookings],
       lastConfirmedBookingId: booking.id,
     );
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('bookings')
+            .doc(booking.id)
+            .set(_bookingToMap(booking)),
+      );
+    }
     return booking;
   }
 
@@ -724,6 +1004,14 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       walkInPhone: walkInPhone,
     );
     state = state.copyWith(bookings: [booking, ...state.bookings]);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('bookings')
+            .doc(booking.id)
+            .set(_bookingToMap(booking)),
+      );
+    }
     return booking;
   }
 
@@ -738,6 +1026,14 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       );
     }).toList();
     state = state.copyWith(bookings: updated);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('bookings')
+            .doc(bookingId)
+            .update({'status': status.name}),
+      );
+    }
   }
 
   void rescheduleBooking({
@@ -754,15 +1050,27 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       );
     }).toList();
     state = state.copyWith(bookings: updated);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('bookings')
+            .doc(bookingId)
+            .update({
+          'appointmentDate': Timestamp.fromDate(newDate),
+          'timeSlot': newTimeSlot,
+          'status': BookingStatus.confirmed.name,
+        }),
+      );
+    }
   }
 
   // --- Reviews ---
-  void addReview({
+  Future<void> addReview({
     required String salonId,
     required String serviceNameKm,
     required double rating,
     required String commentKm,
-  }) {
+  }) async {
     final user = state.currentUser ?? _customerUser;
     final review = Review(
       id: 'rev_${DateTime.now().millisecondsSinceEpoch}',
@@ -774,14 +1082,56 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       commentKm: commentKm,
       dateLabel: 'ថ្ងៃនេះ',
     );
-    state = state.copyWith(reviews: [review, ...state.reviews]);
+    final nextReviews = [review, ...state.reviews];
+    final salonRevs = nextReviews.where((r) => r.salonId == salonId).toList();
+    final avg =
+        salonRevs.fold<double>(0, (sum, r) => sum + r.rating) /
+        salonRevs.length;
+    state = state.copyWith(
+      reviews: nextReviews,
+      salons: state.salons
+          .map(
+            (s) => s.id == salonId
+                ? s.copyWith(rating: avg, reviewCount: salonRevs.length)
+                : s,
+          )
+          .toList(),
+    );
+    if (!AppConfig.useMockData && salonId.isNotEmpty) {
+      await FirebaseFirestore.instance
+          .collection('salons')
+          .doc(salonId)
+          .collection('reviews')
+          .doc(review.id)
+          .set({
+        'salonId': salonId,
+        'customerId': user.id,
+        'customerName': user.name,
+        'serviceNameKm': serviceNameKm,
+        'rating': rating,
+        'commentKm': commentKm,
+        'dateLabel': review.dateLabel,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    }
   }
 
-  void replyToReview(String reviewId, String replyKm) {
+  Future<void> replyToReview(String reviewId, String replyKm) async {
+    final target = state.reviews.where((r) => r.id == reviewId).firstOrNull;
     final updated = state.reviews
         .map((r) => r.id == reviewId ? r.copyWith(ownerReplyKm: replyKm) : r)
         .toList();
     state = state.copyWith(reviews: updated);
+    if (!AppConfig.useMockData &&
+        target != null &&
+        target.salonId.isNotEmpty) {
+      await FirebaseFirestore.instance
+          .collection('salons')
+          .doc(target.salonId)
+          .collection('reviews')
+          .doc(reviewId)
+          .update({'ownerReplyKm': replyKm});
+    }
   }
 
   // --- Chat ---
@@ -808,6 +1158,44 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       chatMessages: [...state.chatMessages, msg],
       chatThreads: threads,
     );
+    if (!AppConfig.useMockData) {
+      final thread = threads.where((t) => t.id == threadId).firstOrNull;
+      final salon = thread == null
+          ? null
+          : state.salons.where((s) => s.id == thread.salonId).firstOrNull;
+      final db = FirebaseFirestore.instance;
+      if (thread != null) {
+        unawaited(
+          db.collection('chats').doc(threadId).set({
+            'salonId': thread.salonId,
+            'salonNameKm': thread.salonNameKm,
+            'ownerId': salon?.ownerId ?? '',
+            'customerId': thread.customerId,
+            'customerName': thread.customerName,
+            'lastMessage': text,
+            'lastMessageTime': 'ឥឡូវនេះ',
+            'unreadCount': isFromCustomer ? thread.unreadCount + 1 : 0,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true)),
+        );
+      }
+      unawaited(
+        db
+            .collection('chats')
+            .doc(threadId)
+            .collection('messages')
+            .doc(msg.id)
+            .set({
+          'threadId': threadId,
+          'senderId': msg.senderId,
+          'senderName': msg.senderName,
+          'isFromCustomer': msg.isFromCustomer,
+          'text': msg.text,
+          'timeLabel': msg.timeLabel,
+          'createdAt': FieldValue.serverTimestamp(),
+        }),
+      );
+    }
   }
 
   // --- Notifications ---

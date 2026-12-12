@@ -13,10 +13,15 @@ class SalonPortfolioGalleryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final salons = ref.watch(appDataProvider).salons;
-    final salon = salons.firstWhere(
-      (s) => s.id == salonId,
-      orElse: () => salons.first,
-    );
+    final salon = salons.where((s) => s.id == salonId).firstOrNull ??
+        salons.firstOrNull;
+    if (salon == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        appBar: AppTopBar(title: 'រូបភាពស្នាដៃ'),
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     final images = salon.galleryUrls.isEmpty
         ? [salon.coverImageUrl]
         : salon.galleryUrls;

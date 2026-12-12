@@ -16,10 +16,14 @@ class SalonDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(appDataProvider);
-    final salon = data.salons.firstWhere(
-      (s) => s.id == salonId,
-      orElse: () => data.salons.first,
-    );
+    final salon = data.salons.where((s) => s.id == salonId).firstOrNull ??
+        data.salons.firstOrNull;
+    if (salon == null) {
+      return const Scaffold(
+        backgroundColor: AppColors.surface,
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
     final services =
         data.services.where((s) => s.salonId == salon.id && s.isActive).toList();
     final staff = data.staff.where((st) => st.salonId == salon.id).toList();

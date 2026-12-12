@@ -24,48 +24,97 @@ class OwnerDashboardScreen extends ConsumerWidget {
         .fold<double>(0, (sum, b) => sum + b.totalUsd);
     final pendingCount =
         ownerBookings.where((b) => b.status == BookingStatus.pending).length;
+    final unreadNotifCount = data.notifications.where((n) => !n.isRead).length;
+    final unreadChatCount = data.chatThreads
+        .where((t) => t.salonId == salon.id && t.unreadCount > 0)
+        .length;
 
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(20),
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        child: RefreshIndicator(
+          onRefresh: () =>
+              ref.read(appDataProvider.notifier).refreshFromFirestore(),
+          child: ListView(
+            padding: const EdgeInsets.all(20),
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(salon.nameKm, style: AppTypography.headlineLarge),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${salon.district}, ភ្នំពេញ',
+                          style: AppTypography.bodySmall.copyWith(
+                            color: AppColors.onSurfaceMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      Text(salon.nameKm, style: AppTypography.headlineLarge),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${salon.district}, ភ្នំពេញ',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.onSurfaceMuted,
+                      IconButton(
+                        onPressed: () => context.push('/owner/messages'),
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.surfaceContainer,
+                          side: const BorderSide(color: AppColors.outline),
+                        ),
+                        icon: const Icon(
+                          Icons.chat_bubble_outline_rounded,
+                          size: 19,
                         ),
                       ),
+                      if (unreadChatCount > 0)
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: Container(
+                            width: 9,
+                            height: 9,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
                     ],
                   ),
-                ),
-                IconButton(
-                  onPressed: () => context.push('/owner/messages'),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.surfaceContainer,
-                    side: const BorderSide(color: AppColors.outline),
+                  const SizedBox(width: 6),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      IconButton(
+                        onPressed: () => context.push('/owner/notifications'),
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.surfaceContainer,
+                          side: const BorderSide(color: AppColors.outline),
+                        ),
+                        icon: const Icon(
+                          Icons.notifications_none_rounded,
+                          size: 19,
+                        ),
+                      ),
+                      if (unreadNotifCount > 0)
+                        Positioned(
+                          top: 4,
+                          right: 4,
+                          child: Container(
+                            width: 9,
+                            height: 9,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primary,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  icon: const Icon(Icons.chat_bubble_outline_rounded, size: 19),
-                ),
-                const SizedBox(width: 6),
-                IconButton(
-                  onPressed: () => context.push('/owner/notifications'),
-                  style: IconButton.styleFrom(
-                    backgroundColor: AppColors.surfaceContainer,
-                    side: const BorderSide(color: AppColors.outline),
-                  ),
-                  icon: const Icon(Icons.notifications_none_rounded, size: 19),
-                ),
                 const SizedBox(width: 6),
                 Container(
                   padding: const EdgeInsets.only(left: 10, right: 4),
@@ -252,6 +301,7 @@ class OwnerDashboardScreen extends ConsumerWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
