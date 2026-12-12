@@ -469,6 +469,67 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
     );
   }
 
+  Promotion _promotionFromDoc(String id, Map<String, dynamic> data) {
+    return Promotion(
+      id: id,
+      salonId: (data['salonId'] as String?) ?? '',
+      titleKm: (data['titleKm'] as String?) ?? '',
+      code: (data['code'] as String?) ?? '',
+      discountPercent: (data['discountPercent'] as num?)?.toInt() ?? 0,
+      maxDiscountUsd: (data['maxDiscountUsd'] as num?)?.toDouble() ?? 0,
+      validUntilLabel: (data['validUntilLabel'] as String?) ?? '',
+      isActive: (data['isActive'] as bool?) ?? true,
+      usageCount: (data['usageCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  Payout _payoutFromDoc(String id, Map<String, dynamic> data) {
+    final status = switch (data['status'] as String?) {
+      'completed' => PayoutStatus.completed,
+      'pending' => PayoutStatus.pending,
+      _ => PayoutStatus.processing,
+    };
+    return Payout(
+      id: id,
+      salonId: (data['salonId'] as String?) ?? '',
+      amountUsd: (data['amountUsd'] as num?)?.toDouble() ?? 0,
+      referenceCode: (data['referenceCode'] as String?) ?? '',
+      destinationAccount: (data['destinationAccount'] as String?) ?? '',
+      dateLabel: (data['dateLabel'] as String?) ?? 'ថ្ងៃនេះ',
+      status: status,
+    );
+  }
+
+  Dispute _disputeFromDoc(String id, Map<String, dynamic> data) {
+    final status = switch (data['status'] as String?) {
+      'underReview' => DisputeStatus.underReview,
+      'resolved' => DisputeStatus.resolved,
+      _ => DisputeStatus.open,
+    };
+    return Dispute(
+      id: id,
+      bookingCode: (data['bookingCode'] as String?) ?? '',
+      salonNameKm: (data['salonNameKm'] as String?) ?? '',
+      customerName: (data['customerName'] as String?) ?? '',
+      reasonKm: (data['reasonKm'] as String?) ?? '',
+      amountUsd: (data['amountUsd'] as num?)?.toDouble() ?? 0,
+      dateLabel: (data['dateLabel'] as String?) ?? '',
+      status: status,
+    );
+  }
+
+  SupportTicket _ticketFromDoc(String id, Map<String, dynamic> data) {
+    return SupportTicket(
+      id: id,
+      userId: (data['userId'] as String?) ?? '',
+      subjectKm: (data['subjectKm'] as String?) ?? '',
+      categoryKm: (data['categoryKm'] as String?) ?? '',
+      messageKm: (data['messageKm'] as String?) ?? '',
+      dateLabel: (data['dateLabel'] as String?) ?? 'ថ្ងៃនេះ',
+      statusLabelKm: (data['statusLabelKm'] as String?) ?? 'បានទទួល',
+    );
+  }
+
   AppUser _userFromDoc(String id, Map<String, dynamic> data) {
     return AppUser(
       id: id,
@@ -727,6 +788,84 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       return s.copyWith(rating: avg, reviewCount: salonRevs.length);
     }).toList();
 
+    final promosSnap = await db.collection('promotions').get();
+    final promotions = promosSnap.docs
+        .map((d) => _promotionFromDoc(d.id, d.data()))
+        .toList();
+
+    final payoutsSnap = profile.role == UserRole.admin
+        ? await db.collection('payouts').get()
+        : await db
+            .collection('payouts')
+            .where('ownerId', isEqualTo: profile.id)
+            .get();
+    final payouts =
+        payoutsSnap.docs.map((d) => _payoutFromDoc(d.id, d.data())).toList();
+
+    final disputesById = <String, Dispute>{};
+    if (profile.role == UserRole.admin) {
+      final dSnap = await db.collection('disputes').get();
+      for (final d in dSnap.docs) {
+        disputesById[d.id] = _disputeFromDoc(d.id, d.data());
+      }
+    } else {
+      final custDisputes = await db
+          .collection('disputes')
+          .where('customerId', isEqualTo: profile.id)
+          .get();
+      for (final d in custDisputes.docs) {
+        disputesById[d.id] = _disputeFromDoc(d.id, d.data());
+      }
+      final ownDisputes = await db
+          .collection('disputes')
+          .where('ownerId', isEqualTo: profile.id)
+          .get();
+      for (final d in ownDisputes.docs) {
+        disputesById[d.id] = _disputeFromDoc(d.id, d.data());
+      }
+    }
+
+    final ticketsSnap = profile.role == UserRole.admin
+        ? await db.collection('support_tickets').get()
+        : await db
+            .collection('support_tickets')
+            .where('userId', isEqualTo: profile.id)
+            .get();
+    final tickets =
+        ticketsSnap.docs.map((d) => _ticketFromDoc(d.id, d.data())).toList();
+
+    var salonRequests = <String>[];
+    if (profile.role == UserRole.admin) {
+      final reqSnap = await db.collection('salon_requests').get();
+      salonRequests = reqSnap.docs
+          .map((d) => (d.data()['nameAndLocation'] as String?) ?? '')
+          .where((e) => e.isNotEmpty)
+          .toList();
+    }
+
+    final bannersSnap = await db.collection('banners').get();
+    final banners = bannersSnap.docs
+        .map((d) => (d.data()['title'] as String?) ?? '')
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    final annSnap = await db.collection('announcements').get();
+    final announcements = annSnap.docs
+        .map((d) => (d.data()['message'] as String?) ?? '')
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    final settingsDoc =
+        await db.collection('platform_settings').doc('global').get();
+    final settingsData = settingsDoc.data();
+    final commissionPercent =
+        (settingsData?['commissionPercent'] as num?)?.toInt() ??
+            state.platformCommissionPercent;
+    final rawCats = settingsData?['categories'];
+    final categories = rawCats is List && rawCats.isNotEmpty
+        ? List<String>.from(rawCats)
+        : state.categories;
+
     if (!mounted) return;
     state = state.copyWith(
       salons: updatedSalons,
@@ -737,6 +876,15 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       chatThreads: threadsById.values.toList(),
       chatMessages: chatMessages,
       notifications: notifications,
+      promotions: promotions,
+      payouts: payouts,
+      disputes: disputesById.values.toList(),
+      tickets: tickets,
+      salonRequests: salonRequests,
+      banners: banners,
+      announcements: announcements,
+      platformCommissionPercent: commissionPercent,
+      categories: categories,
       users: users,
     );
   }
@@ -1450,48 +1598,124 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
           .map((d) => d.id == disputeId ? d.copyWith(status: status) : d)
           .toList(),
     );
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('disputes')
+            .doc(disputeId)
+            .update({'status': status.name}),
+      );
+    }
   }
 
   void addCategory(String category) {
-    if (category.trim().isEmpty || state.categories.contains(category.trim())) {
+    final trimmed = category.trim();
+    if (trimmed.isEmpty || state.categories.contains(trimmed)) {
       return;
     }
-    state = state.copyWith(categories: [...state.categories, category.trim()]);
+    final next = [...state.categories, trimmed];
+    state = state.copyWith(categories: next);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('platform_settings')
+            .doc('global')
+            .set({'categories': next}, SetOptions(merge: true)),
+      );
+    }
   }
 
   void removeCategory(String category) {
-    state = state.copyWith(
-      categories: state.categories.where((c) => c != category).toList(),
-    );
+    final next = state.categories.where((c) => c != category).toList();
+    state = state.copyWith(categories: next);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('platform_settings')
+            .doc('global')
+            .set({'categories': next}, SetOptions(merge: true)),
+      );
+    }
   }
 
   void addBanner(String title) {
-    if (title.trim().isEmpty) return;
-    state = state.copyWith(banners: [title.trim(), ...state.banners]);
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return;
+    state = state.copyWith(banners: [trimmed, ...state.banners]);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('banners')
+            .doc('ban_${DateTime.now().millisecondsSinceEpoch}')
+            .set({
+          'title': trimmed,
+          'createdAt': FieldValue.serverTimestamp(),
+        }),
+      );
+    }
   }
 
   void broadcastAnnouncement(String message) {
-    if (message.trim().isEmpty) return;
+    final trimmed = message.trim();
+    if (trimmed.isEmpty) return;
     state = state.copyWith(
-      announcements: [message.trim(), ...state.announcements],
+      announcements: [trimmed, ...state.announcements],
       notifications: [
         AppNotification(
           id: 'noti_${DateTime.now().millisecondsSinceEpoch}',
           titleKm: 'សេចក្តីជូនដំណឹងពីប្រព័ន្ធ',
-          bodyKm: message.trim(),
+          bodyKm: trimmed,
           timeLabel: 'ឥឡូវនេះ',
         ),
         ...state.notifications,
       ],
     );
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('announcements')
+            .doc('ann_${DateTime.now().millisecondsSinceEpoch}')
+            .set({
+          'message': trimmed,
+          'createdAt': FieldValue.serverTimestamp(),
+        }),
+      );
+    }
   }
 
   void updatePlatformCommission(int percent) {
     state = state.copyWith(platformCommissionPercent: percent);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('platform_settings')
+            .doc('global')
+            .set({'commissionPercent': percent}, SetOptions(merge: true)),
+      );
+    }
   }
 
   void addPromotion(Promotion promo) {
     state = state.copyWith(promotions: [promo, ...state.promotions]);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('promotions')
+            .doc(promo.id)
+            .set({
+          'salonId': promo.salonId,
+          'ownerId': state.currentUser?.id ?? '',
+          'titleKm': promo.titleKm,
+          'code': promo.code,
+          'discountPercent': promo.discountPercent,
+          'maxDiscountUsd': promo.maxDiscountUsd,
+          'validUntilLabel': promo.validUntilLabel,
+          'isActive': promo.isActive,
+          'usageCount': promo.usageCount,
+          'createdAt': FieldValue.serverTimestamp(),
+        }),
+      );
+    }
   }
 
   void requestPayout({required String salonId, required double amountUsd, required String account}) {
@@ -1505,12 +1729,30 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       status: PayoutStatus.processing,
     );
     state = state.copyWith(payouts: [payout, ...state.payouts]);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('payouts')
+            .doc(payout.id)
+            .set({
+          'salonId': payout.salonId,
+          'ownerId': state.currentUser?.id ?? '',
+          'amountUsd': payout.amountUsd,
+          'referenceCode': payout.referenceCode,
+          'destinationAccount': payout.destinationAccount,
+          'dateLabel': payout.dateLabel,
+          'status': payout.status.name,
+          'createdAt': FieldValue.serverTimestamp(),
+        }),
+      );
+    }
   }
 
   void submitSupportTicket({
     required String subjectKm,
     required String categoryKm,
     required String messageKm,
+    String? bookingCode,
   }) {
     final user = state.currentUser ?? _customerUser;
     final ticket = SupportTicket(
@@ -1521,11 +1763,76 @@ class AppDataNotifier extends StateNotifier<AppDataState> {
       messageKm: messageKm,
       dateLabel: 'ថ្ងៃនេះ',
     );
-    state = state.copyWith(tickets: [ticket, ...state.tickets]);
+    final normalizedCode = (bookingCode ?? '').trim();
+    final matchedBooking = normalizedCode.isEmpty
+        ? null
+        : state.bookings
+            .where((b) =>
+                b.code.toLowerCase().contains(normalizedCode.toLowerCase()))
+            .firstOrNull;
+    final dispute = Dispute(
+      id: 'dsp_${DateTime.now().millisecondsSinceEpoch}',
+      bookingCode: normalizedCode.isEmpty ? ticket.id : normalizedCode,
+      salonNameKm: matchedBooking?.salonNameKm ?? categoryKm,
+      customerName: user.name,
+      reasonKm: subjectKm.isNotEmpty ? subjectKm : messageKm,
+      amountUsd: matchedBooking?.totalUsd ?? 0,
+      dateLabel: 'ថ្ងៃនេះ',
+      status: DisputeStatus.open,
+    );
+    state = state.copyWith(
+      tickets: [ticket, ...state.tickets],
+      disputes: [dispute, ...state.disputes],
+    );
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('support_tickets')
+            .doc(ticket.id)
+            .set({
+          'userId': ticket.userId,
+          'subjectKm': ticket.subjectKm,
+          'categoryKm': ticket.categoryKm,
+          'messageKm': ticket.messageKm,
+          'dateLabel': ticket.dateLabel,
+          'statusLabelKm': ticket.statusLabelKm,
+          'createdAt': FieldValue.serverTimestamp(),
+        }),
+      );
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('disputes')
+            .doc(dispute.id)
+            .set({
+          'bookingCode': dispute.bookingCode,
+          'salonNameKm': dispute.salonNameKm,
+          'customerId': user.id,
+          'ownerId': matchedBooking?.ownerId ?? '',
+          'customerName': dispute.customerName,
+          'reasonKm': dispute.reasonKm,
+          'amountUsd': dispute.amountUsd,
+          'dateLabel': dispute.dateLabel,
+          'status': dispute.status.name,
+          'createdAt': FieldValue.serverTimestamp(),
+        }),
+      );
+    }
   }
 
   void submitSalonRequest(String nameAndLocation) {
     state = state.copyWith(salonRequests: [nameAndLocation, ...state.salonRequests]);
+    if (!AppConfig.useMockData) {
+      unawaited(
+        FirebaseFirestore.instance
+            .collection('salon_requests')
+            .doc('req_${DateTime.now().millisecondsSinceEpoch}')
+            .set({
+          'nameAndLocation': nameAndLocation,
+          'userId': state.currentUser?.id ?? '',
+          'createdAt': FieldValue.serverTimestamp(),
+        }),
+      );
+    }
   }
 }
 

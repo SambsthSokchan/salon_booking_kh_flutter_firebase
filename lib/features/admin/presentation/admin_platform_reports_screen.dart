@@ -95,8 +95,11 @@ class _AdminPlatformReportsScreenState
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        child: RefreshIndicator(
+          onRefresh: () =>
+              ref.read(appDataProvider.notifier).refreshFromFirestore(),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
             Row(
               children: [
@@ -194,6 +197,22 @@ class _AdminPlatformReportsScreenState
             const SizedBox(height: 22),
             Text('វិវាទថ្មីៗ', style: AppTypography.titleLarge),
             const SizedBox(height: 12),
+            if (data.disputes.isEmpty)
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainer,
+                  borderRadius: BorderRadius.circular(AppColors.radiusCard),
+                  border: Border.all(color: AppColors.outline),
+                ),
+                child: Text(
+                  'មិនទាន់មានវិវាទនៅឡើយទេ។',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.onSurfaceMuted,
+                  ),
+                ),
+              ),
             ...data.disputes.map((d) {
               final isResolved = d.status == DisputeStatus.resolved;
               return Container(
@@ -282,6 +301,7 @@ class _AdminPlatformReportsScreenState
               );
             }),
           ],
+        ),
         ),
       ),
     );

@@ -169,11 +169,80 @@ class _AdminSalonApprovalScreenState
                     selected: _tabIndex == 2,
                     onTap: () => setState(() => _tabIndex = 2),
                   ),
+                  const SizedBox(width: 8),
+                  _AdminFilterPill(
+                    label: 'សំណើអតិថិជន (${data.salonRequests.length})',
+                    selected: _tabIndex == 3,
+                    onTap: () => setState(() => _tabIndex = 3),
+                  ),
                 ],
               ),
             ),
             const SizedBox(height: 16),
-            if (list.isEmpty)
+            if (_tabIndex == 3)
+              if (data.salonRequests.isEmpty)
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceContainer,
+                    borderRadius: BorderRadius.circular(AppColors.radiusCard),
+                    border: Border.all(color: AppColors.outline),
+                  ),
+                  child: Text(
+                    'មិនទាន់មានសំណើសុំបន្ថែមហាងពីអតិថិជនទេ។',
+                    style: AppTypography.bodyMedium.copyWith(
+                      color: AppColors.onSurfaceMuted,
+                    ),
+                  ),
+                )
+              else
+                ...data.salonRequests.map(
+                  (req) => Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceContainer,
+                      borderRadius: BorderRadius.circular(AppColors.radiusCard),
+                      border: Border.all(color: AppColors.outline),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primarySoft,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.storefront_outlined,
+                            color: AppColors.onPrimarySoft,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'សំណើសុំបន្ថែមហាងពីអតិថិជន',
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: AppColors.accentText,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(req, style: AppTypography.bodyMedium),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+            else if (list.isEmpty)
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
